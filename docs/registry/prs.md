@@ -1,6 +1,6 @@
 # PR 總帳
 
-> 由 `tools/registry/build-registry.mjs` 產生，**不要手改**；要更新就重跑。產生時間：2026-12-12 00:31 UTC。
+> 由 `tools/registry/build-registry.mjs` 產生，**不要手改**；要更新就重跑。產生時間：2026-12-12 06:10 UTC。
 > 人：A = Johnnnny0823（John）、B = joshsu54（Josh）、C = Eli-0731（Eli）、核心組 = z1nnz（含 Claude Code、Codex 代提交）。
 
 | PR | 誰 | 狀態 | 日期 | 分支 | 做了什麼（標題） | 動到的主要資料夾（檔案數） |
@@ -168,3 +168,5 @@
 | [#165](https://github.com/z1nnz/chengtian/pull/165) | C | 開啟中 | 2026-12-07 | `Eli-0731:art/c-1128-dk-ms-gt-creek-stall-gate` | 【C】11/28 DK01、MS04、GT01：溪邊木平台、竹架貨台、院門（10 件，木頭竹子石頭疊照片掃描材質） | `art/previews/a1-creek-stall-gate-c`(234)、`art/exports/a1-creek-stall-gate-c`(97)、`art/source/a1-creek-stall-gate-c`(18)、`art/references/DK01`(5)、`art/references/GT01`(5) 等 6 處 |
 | [#166](https://github.com/z1nnz/chengtian/pull/166) | C | 開啟中 | 2026-12-09 | `Eli-0731:art/c-1207-qn-pharmacy` | 【C】12/07 QN01–QN02：房間殼套件、青溪藥鋪室內 | `art/previews/qingxi-interiors-c`(463)、`art/exports/qingxi-interiors-c`(309)、`art/source/qingxi-interiors-c`(26)、`art/references/QN02d`(23)、`art/references/QN01`(17) 等 9 處 |
 | [#167](https://github.com/z1nnz/chengtian/pull/167) | B | 已合併 | 2026-12-12 | `art/b-1204-qb-watermill` | 【B】12/04 QB01：青溪水磨坊（房子 v005、水輪 v001） | `art/exports/qingxi-mill-vines-b`(143)、`art/previews/qingxi-mill-vines-b`(106)、`art/source/qingxi-mill-vines-b`(10)、`art/references/QB01a`(5) |
+| [#168](https://github.com/z1nnz/chengtian/pull/168) | 核心組 | 已合併 | 2026-12-12 | `docs/core-1212-registry` | 【核心組】1212 帳本：#167 合併後更新 | `docs/registry/branches.md`(1)、`docs/registry/folders.md`(1)、`docs/registry/prs.md`(1) |
+| [#169](https://github.com/z1nnz/chengtian/pull/169) | 核心組 | 已合併 | 2026-12-12 | `docs/core-1212-john-method` | 【核心組】12/12 教學＋A/B 分工調整：做法細節、較難件核心接手、樹木不再外包、補足包 | `docs/standards/material-kit`(10)、`docs/execution/2026-12-04`(2)、`docs/execution/2026-12-07`(2)、`docs/execution/2026-12-12`(2)、`"docs/execution`(1) 等 6 處 |
