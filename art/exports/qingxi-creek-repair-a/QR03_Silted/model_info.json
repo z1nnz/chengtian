@@ -1,0 +1,128 @@
+{
+  "name_zh": "淤住的水渠 淤滿（泥面跟渠壁頂差不多平、三塊蓋石往內倒）",
+  "package": "docs/execution/2026-12-07/A-150h-creek-repair-states.md",
+  "slot": "A1_QingxiCreek_SiltedChannel",
+  "state": "broken (dry creek stage)",
+  "interface": {
+    "same_as": "QS04",
+    "inner_width_m": 1.0,
+    "inner_depth_m": 0.6,
+    "wall_thickness_m": 0.35,
+    "segment_length_m": 4.0,
+    "ground_z": 0,
+    "bed_top_z": -0.45,
+    "wall_top_z": 0.15,
+    "flow": "+X"
+  },
+  "meshes": "LOD0-2 = walls+bed (2048 textures); <ID>_Mud_LOD0-2 (1024); <ID>_Branches_LOD0-2 (512); Collision_Mud is the mud LOD2 (non-convex MeshCollider)",
+  "texture_resolution_px": {
+    "QR03_Silted_Albedo.png": [
+      2048,
+      2048
+    ],
+    "QR03_Silted_Normal.png": [
+      2048,
+      2048
+    ],
+    "QR03_Silted_ORM.png": [
+      2048,
+      2048
+    ],
+    "QR03_Silted_MaskURP.png": [
+      2048,
+      2048
+    ],
+    "QR03_Silted_Mud_Albedo.png": [
+      1024,
+      1024
+    ],
+    "QR03_Silted_Mud_Normal.png": [
+      1024,
+      1024
+    ],
+    "QR03_Silted_Mud_ORM.png": [
+      1024,
+      1024
+    ],
+    "QR03_Silted_Mud_MaskURP.png": [
+      1024,
+      1024
+    ],
+    "QR03_Silted_Branches_Albedo.png": [
+      512,
+      512
+    ],
+    "QR03_Silted_Branches_Normal.png": [
+      512,
+      512
+    ],
+    "QR03_Silted_Branches_ORM.png": [
+      512,
+      512
+    ],
+    "QR03_Silted_Branches_MaskURP.png": [
+      512,
+      512
+    ]
+  },
+  "asset": "QR03_Silted",
+  "version": "v001",
+  "author": "A (Johnnnny0823)",
+  "origin": "bottom centre at ground z=0; front -Y (Blender) / -Z (FBX)",
+  "budget_per_lod": {
+    "LOD0": {
+      "triangles": 16000,
+      "materials": 1
+    },
+    "LOD1": {
+      "triangles": 8000,
+      "materials": 1
+    },
+    "LOD2": {
+      "triangles": 2371,
+      "materials": 1
+    },
+    "Mud_LOD0": {
+      "triangles": 5000,
+      "materials": 1
+    },
+    "Mud_LOD1": {
+      "triangles": 2500,
+      "materials": 1
+    },
+    "Mud_LOD2": {
+      "triangles": 750,
+      "materials": 1
+    },
+    "Branches_LOD0": {
+      "triangles": 724,
+      "materials": 1
+    },
+    "Branches_LOD1": {
+      "triangles": 362,
+      "materials": 1
+    },
+    "Branches_LOD2": {
+      "triangles": 108,
+      "materials": 1
+    }
+  },
+  "detailObjects": [
+    "QR03_Silted_Detail_Litter"
+  ],
+  "detail_triangles": 4164,
+  "collision": {
+    "objects": [
+      "QR03_Silted_Collision_WallL",
+      "QR03_Silted_Collision_WallR",
+      "QR03_Silted_Collision_Mud"
+    ],
+    "type": "convex MeshCollider",
+    "triangles": 774
+  },
+  "sockets": [
+    "Socket_FlowIn",
+    "Socket_FlowOut"
+  ],
+  "textures": "Albedo sRGB; Normal OpenGL (Unity: Normal map); ORM = R AO, G roughness, B metallic; MaskURP = R metallic, G AO, A smoothness"
+}

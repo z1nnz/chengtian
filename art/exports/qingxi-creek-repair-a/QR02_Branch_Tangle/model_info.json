@@ -1,0 +1,61 @@
+{
+  "name_zh": "斷枝 一團（2 m，幾根枝交纏）",
+  "package": "docs/execution/2026-12-07/A-150h-creek-repair-states.md",
+  "slot": "A1_QingxiCreek_Deadwood",
+  "state": "broken (dry creek stage)",
+  "size_m": {
+    "x": 3.21,
+    "y": 1.99,
+    "z": 1.62
+  },
+  "texture_resolution_px": {
+    "QR02_Branch_Tangle_Albedo.png": [
+      1024,
+      1024
+    ],
+    "QR02_Branch_Tangle_Normal.png": [
+      1024,
+      1024
+    ],
+    "QR02_Branch_Tangle_ORM.png": [
+      1024,
+      1024
+    ],
+    "QR02_Branch_Tangle_MaskURP.png": [
+      1024,
+      1024
+    ]
+  },
+  "detail_texture": "../_shared/QS_LeafAtlas.png (Detail_Straw: dry grass caught in forks + leaves under the log)",
+  "asset": "QR02_Branch_Tangle",
+  "version": "v001",
+  "author": "A (Johnnnny0823)",
+  "origin": "bottom centre at ground z=0; front -Y (Blender) / -Z (FBX)",
+  "budget_per_lod": {
+    "LOD0": {
+      "triangles": 1648,
+      "materials": 1
+    },
+    "LOD1": {
+      "triangles": 824,
+      "materials": 1
+    },
+    "LOD2": {
+      "triangles": 246,
+      "materials": 1
+    }
+  },
+  "detailObjects": [
+    "QR02_Branch_Tangle_Detail_Straw"
+  ],
+  "detail_triangles": 15600,
+  "collision": {
+    "objects": [
+      "QR02_Branch_Tangle_Collision"
+    ],
+    "type": "convex MeshCollider",
+    "triangles": 84
+  },
+  "sockets": [],
+  "textures": "Albedo sRGB; Normal OpenGL (Unity: Normal map); ORM = R AO, G roughness, B metallic; MaskURP = R metallic, G AO, A smoothness"
+}

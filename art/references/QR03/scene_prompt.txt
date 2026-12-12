@@ -1,0 +1,8 @@
+Tool: Codex CLI image generation (no negative-prompt field, so the negative prompt follows 'Avoid:').
+Aspect: landscape 3:2 (at least 1536 px wide)
+
+中國南方山村，白牆黑瓦的老房子，寫實遊戲美術風格，白天柔和日光，畫面清楚、細節多。舊、有人在用、有生活痕跡。不要文字、不要人物、不要日式、不要夕陽。被泥淤滿的石砌水渠，一段已經挖開見底，一段還是泥，泥上有鋤頭痕，幾塊渠壁石頭往內倒。  Avoid: text, people, Japanese style, sunset, orange light, cartoon, plastic
+
+
+選定：option1
+自評：渠被泥淤滿、泥面有鋤頭拉過的溝紋、渠壁幾塊石頭往內倒，最貼近 QR03 淤滿／清一半的說法。
