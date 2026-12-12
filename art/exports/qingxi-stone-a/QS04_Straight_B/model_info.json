@@ -1,0 +1,68 @@
+{
+  "name_zh": "石砌水渠 直段 B（石塊排法不同、苔較多）",
+  "package": "docs/execution/2026-12-04/A-150h-stone-and-water.md",
+  "slot": "A1_QingxiVillage_IrrigationChannel",
+  "interface": {
+    "inner_width_m": 1.0,
+    "inner_depth_m": 0.6,
+    "wall_thickness_m": 0.35,
+    "segment_length_m": 4.0,
+    "ground_z": 0,
+    "bed_top_z": -0.45,
+    "wall_top_z": 0.15,
+    "water_surface_z": -0.15000000000000002,
+    "flow": "+X; ends flat at x = -L/2 and the end socket"
+  },
+  "bend_deg": 0.0,
+  "texture_resolution_px": {
+    "QS04_Straight_B_Albedo.png": [
+      2048,
+      2048
+    ],
+    "QS04_Straight_B_Normal.png": [
+      2048,
+      2048
+    ],
+    "QS04_Straight_B_ORM.png": [
+      2048,
+      2048
+    ],
+    "QS04_Straight_B_MaskURP.png": [
+      2048,
+      2048
+    ]
+  },
+  "asset": "QS04_Straight_B",
+  "version": "v001",
+  "author": "A (Johnnnny0823)",
+  "origin": "bottom centre at ground z=0; front -Y (Blender) / -Z (FBX)",
+  "budget_per_lod": {
+    "LOD0": {
+      "triangles": 16000,
+      "materials": 1
+    },
+    "LOD1": {
+      "triangles": 8000,
+      "materials": 1
+    },
+    "LOD2": {
+      "triangles": 2372,
+      "materials": 1
+    }
+  },
+  "collision": {
+    "objects": [
+      "QS04_Straight_B_Collision_WallL",
+      "QS04_Straight_B_Collision_WallR",
+      "QS04_Straight_B_Collision_Bed"
+    ],
+    "type": "convex MeshCollider",
+    "triangles": 36
+  },
+  "sockets": [
+    "Socket_WaterSurface",
+    "Socket_FlowIn",
+    "Socket_FlowOut"
+  ],
+  "textures": "Albedo sRGB; Normal OpenGL (Unity: Normal map); ORM = R AO, G roughness, B metallic; MaskURP = R metallic, G AO, A smoothness"
+}
