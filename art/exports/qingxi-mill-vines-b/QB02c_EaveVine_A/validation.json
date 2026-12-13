@@ -1,0 +1,187 @@
+{
+  "asset": "QB02c_EaveVine_A",
+  "checks": [
+    {
+      "check": "footprint_within_limit",
+      "pass": true,
+      "detail": {
+        "min": [
+          -1.2795,
+          -0.1939,
+          0.0
+        ],
+        "max": [
+          1.2882,
+          -0.0015,
+          0.9701
+        ],
+        "box_m": [
+          [
+            -1.45,
+            -0.35,
+            0.0
+          ],
+          [
+            1.45,
+            0.0,
+            1.2
+          ]
+        ]
+      }
+    },
+    {
+      "check": "base_at_z0",
+      "pass": true,
+      "detail": {
+        "min_z": 0.0,
+        "design_min_z": 0.0,
+        "largest_clamp_m": 0
+      }
+    },
+    {
+      "check": "back_flat_on_wall_depth_035",
+      "pass": true,
+      "detail": {
+        "y_min_m": -0.1939,
+        "y_max_m": -0.0015,
+        "depth_limit_m": 0.35
+      }
+    },
+    {
+      "check": "old_stem_2_to_4_cm",
+      "pass": true,
+      "detail": {
+        "root_diameters_m": [
+          0.0192,
+          0.0279
+        ]
+      }
+    },
+    {
+      "check": "leaf_sizes_differ_by_two",
+      "pass": true,
+      "detail": {
+        "leaf_length_min_max_m": [
+          0.0364,
+          0.205
+        ],
+        "leaves": 239
+      }
+    },
+    {
+      "check": "rootlets_grip_the_wall",
+      "pass": true,
+      "detail": {
+        "rootlets": 57
+      }
+    },
+    {
+      "check": "wall_shows_through_40_to_80",
+      "pass": true,
+      "detail": {
+        "covered_share_of_wall": 0.478,
+        "note": "front view, 2 cm cells, LOD0"
+      }
+    },
+    {
+      "check": "window_kept_clear",
+      "pass": true,
+      "detail": {
+        "stem_nodes_in_window": 0,
+        "window_covered_share": []
+      }
+    },
+    {
+      "check": "lods_thin_the_leaves",
+      "pass": true,
+      "detail": {
+        "leaves_per_lod": {
+          "LOD0": 239,
+          "LOD1": 120,
+          "LOD2": 35
+        }
+      }
+    },
+    {
+      "check": "lod_ratios_50_15",
+      "pass": true,
+      "detail": {
+        "triangles": {
+          "LOD0": 19004,
+          "LOD1": 9502,
+          "LOD2": 2849
+        },
+        "LOD1": 0.5,
+        "LOD2": 0.15,
+        "per_group": {
+          "Wood": {
+            "LOD0": 7532,
+            "LOD1": 3742,
+            "LOD2": 1169
+          },
+          "Main": {
+            "LOD0": 11472,
+            "LOD1": 5760,
+            "LOD2": 1680
+          }
+        }
+      }
+    },
+    {
+      "check": "fbx_reimport_dimensions",
+      "pass": true,
+      "detail": {
+        "fbx_lod0_dims_m": [
+          2.5677,
+          0.1924,
+          0.9701
+        ],
+        "blend_dims_m": [
+          2.5677,
+          0.1924,
+          0.9701
+        ],
+        "tolerance_m": 0.02,
+        "max_error_m": 4e-05
+      }
+    },
+    {
+      "check": "fbx_has_lod0_1_2",
+      "pass": true,
+      "detail": [
+        "QB02c_EaveVine_A.001",
+        "QB02c_EaveVine_A_LOD0.001",
+        "QB02c_EaveVine_A_LOD1.001",
+        "QB02c_EaveVine_A_LOD2.001"
+      ]
+    },
+    {
+      "check": "fbx_sockets",
+      "pass": true,
+      "detail": {}
+    },
+    {
+      "check": "fbx_collision",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "check": "glb_written",
+      "pass": true,
+      "detail": {
+        "bytes": 3238432
+      }
+    },
+    {
+      "check": "ten_views_rendered",
+      "pass": true,
+      "detail": "orthographic, framing asserted per view"
+    }
+  ],
+  "all_pass": true,
+  "seconds": 182,
+  "not_checked": [
+    "in-engine lighting and walking (see the Unity report)",
+    "mobile frame rate (not measured)"
+  ]
+}

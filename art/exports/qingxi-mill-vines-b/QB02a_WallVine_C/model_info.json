@@ -1,0 +1,237 @@
+{
+  "asset": "QB02a_WallVine_C",
+  "version": "v001",
+  "minTier": "standard",
+  "detailObjects": [],
+  "name_zh": "青溪爬牆藤 QB02a 整面牆 C（無窗、四根）",
+  "slot": "A1_QingxiVillage_WallVine",
+  "note": "青溪爬牆藤 QB02（工作包 2026-12-04 B 第二批）：先長藤再長葉。藤在牆面上用空間殖民法從牆腳長出、繞過窗洞，粗細照管徑法則，老藤出牆腳 2–4 公分、越往上越細，老藤上每 10–20 公分有小氣根抓牆；葉子是掌狀三大裂＋兩小基裂、心形葉基、邊緣有齒的彎小網格（每片 48 面，葉面拱起、葉尖下垂、微扭），離牆有角度，大小差兩倍，老葉深、新葉嫩黃綠。背面平貼 y = 0 的牆面、往 -Y 長，最厚 0.35 m；原點在底邊中點，可左右鏡射用（葉子雙面）。牆腳 22 公分內不長葉（老藤裸露）。",
+  "budget_per_lod": {
+    "LOD0": {
+      "triangles": 57432,
+      "objects": 1,
+      "objects_without_detail": 1,
+      "materials": 2
+    },
+    "LOD1": {
+      "triangles": 28716,
+      "objects": 1,
+      "objects_without_detail": 1,
+      "materials": 2
+    },
+    "LOD2": {
+      "triangles": 8614,
+      "objects": 1,
+      "objects_without_detail": 1,
+      "materials": 2
+    }
+  },
+  "texture_resolution_px": {
+    "QB02a_WallVine_C_BaseColor.png": [
+      2048,
+      2048
+    ],
+    "QB02a_WallVine_C_Metallic.png": [
+      2048,
+      2048
+    ],
+    "QB02a_WallVine_C_MetallicSmoothness.png": [
+      2048,
+      2048
+    ],
+    "QB02a_WallVine_C_Normal.png": [
+      2048,
+      2048
+    ],
+    "QB02a_WallVine_C_Roughness.png": [
+      2048,
+      2048
+    ],
+    "QB02a_WallVine_C_Wood_BaseColor.png": [
+      1024,
+      1024
+    ],
+    "QB02a_WallVine_C_Wood_Metallic.png": [
+      1024,
+      1024
+    ],
+    "QB02a_WallVine_C_Wood_MetallicSmoothness.png": [
+      1024,
+      1024
+    ],
+    "QB02a_WallVine_C_Wood_Normal.png": [
+      1024,
+      1024
+    ],
+    "QB02a_WallVine_C_Wood_Roughness.png": [
+      1024,
+      1024
+    ]
+  },
+  "units": "meters",
+  "front": "-Y (Blender)",
+  "up": "+Z (Blender); FBX exported Y-up, -Z forward, transforms baked",
+  "origin": "bottom centre of the wall patch: x across the wall, the back on the wall plane y = 0, growth towards -Y; z = 0 at the root",
+  "dimensions_m": [
+    3.1553,
+    0.2863,
+    2.9843
+  ],
+  "bounds_min_m": [
+    -1.5512,
+    -0.2878,
+    0.0
+  ],
+  "bounds_max_m": [
+    1.6042,
+    -0.0015,
+    2.9843
+  ],
+  "size_limit_m": [
+    3.4,
+    0.35,
+    3.3
+  ],
+  "pieces": {
+    "Main": {
+      "dims_m": [
+        3.1553,
+        0.2863,
+        2.9843
+      ],
+      "min": [
+        -1.5512,
+        -0.2878,
+        0.0
+      ],
+      "max": [
+        1.6042,
+        -0.0015,
+        2.9843
+      ]
+    }
+  },
+  "lods": {
+    "Wood": {
+      "LOD0": 35352,
+      "LOD1": 17676,
+      "LOD2": 5446
+    },
+    "Main": {
+      "LOD0": 22080,
+      "LOD1": 11040,
+      "LOD2": 3168
+    }
+  },
+  "lod_totals": {
+    "LOD0": 57432,
+    "LOD1": 28716,
+    "LOD2": 8614
+  },
+  "lod_rule": "LOD1 about 50%, LOD2 about 15% of LOD0 (detail parts dropped first, then collapse decimate)",
+  "materials": [
+    "M_QB02a_WallVine_C_Main",
+    "M_QB02a_WallVine_C_Wood"
+  ],
+  "textures": [
+    "QB02a_WallVine_C_BaseColor.png",
+    "QB02a_WallVine_C_Metallic.png",
+    "QB02a_WallVine_C_MetallicSmoothness.png",
+    "QB02a_WallVine_C_Normal.png",
+    "QB02a_WallVine_C_Roughness.png",
+    "QB02a_WallVine_C_Wood_BaseColor.png",
+    "QB02a_WallVine_C_Wood_Metallic.png",
+    "QB02a_WallVine_C_Wood_MetallicSmoothness.png",
+    "QB02a_WallVine_C_Wood_Normal.png",
+    "QB02a_WallVine_C_Wood_Roughness.png"
+  ],
+  "texture_size_px": 2048,
+  "texture_size_px_per_atlas": {
+    "Main": 2048,
+    "Wood": 1024
+  },
+  "unity": {
+    "pipeline": "URP Lit",
+    "axes": "imported with bakeAxisConversion: Unity local = (Blender x, z, y); the model front faces Unity -Z",
+    "materials": {
+      "M_QB02a_WallVine_C_Main": {
+        "shader": "Universal Render Pipeline/Lit",
+        "BaseColor": "QB02a_WallVine_C_BaseColor.png",
+        "Normal": "QB02a_WallVine_C_Normal.png",
+        "MetallicSmoothness": "QB02a_WallVine_C_MetallicSmoothness.png",
+        "render_face": "Both",
+        "note": "leaf sheets, two-sided; translucency left to the leaf shader"
+      },
+      "M_QB02a_WallVine_C_Wood": {
+        "shader": "Universal Render Pipeline/Lit",
+        "BaseColor": "QB02a_WallVine_C_Wood_BaseColor.png",
+        "Normal": "QB02a_WallVine_C_Wood_Normal.png",
+        "MetallicSmoothness": "QB02a_WallVine_C_Wood_MetallicSmoothness.png"
+      }
+    },
+    "normal_maps": "OpenGL +Y",
+    "MetallicSmoothness": "R metallic, A smoothness",
+    "lod_group": "objects end in _LOD0/_LOD1/_LOD2 under one root",
+    "collision": "QB02a_WallVine_C_Collision: MeshCollider (convex off), renderer hidden"
+  },
+  "collision": false,
+  "sockets_blender_xyz": {},
+  "sockets_fbx_reimport_xyz": {},
+  "fbx_objects": [
+    "QB02a_WallVine_C.001",
+    "QB02a_WallVine_C_LOD0.001",
+    "QB02a_WallVine_C_LOD1.001",
+    "QB02a_WallVine_C_LOD2.001"
+  ],
+  "glb": "QB02a_WallVine_C_v001.glb",
+  "interface": {
+    "coverage": 0.451,
+    "window_covered_share": [],
+    "leaves_per_lod": {
+      "LOD0": 460,
+      "LOD1": 230,
+      "LOD2": 66
+    },
+    "root_diameter_m": [
+      0.0153,
+      0.038,
+      0.0203,
+      0.037
+    ],
+    "leaf_length_m": [
+      0.0413,
+      0.238
+    ],
+    "rootlets": 723,
+    "lifted_m": 0.0085
+  },
+  "modeling_method": "procedural growth (art/source/qingxi-mill-vines-b/qb02_vines.py: space colonisation on the wall plane, pipe-rule radii, bent leaf meshes after docs/standards/material-kit section 8); procedural shaders baked to two atlases (leaves 2048, wood 1024); leaf LODs thinned and enlarged after undergrowth-c",
+  "texel_density_px_per_m": {
+    "Main": {
+      "visible": {
+        "p10": 467.8,
+        "median": 479.6,
+        "p90": 490.1,
+        "area_m2": 8.4
+      },
+      "inside_or_covered": null,
+      "atlas_px": 2048,
+      "style_spec_target": "256 px/m for buildings"
+    },
+    "Wood": {
+      "visible": {
+        "p10": 225.7,
+        "median": 235.1,
+        "p90": 363.5,
+        "area_m2": 2.0
+      },
+      "inside_or_covered": null,
+      "atlas_px": 1024,
+      "style_spec_target": "256 px/m for buildings"
+    }
+  },
+  "hidden_faces_downweighted": null,
+  "reference": "docs/execution/2026-12-04/refs/QB02 (the work pack reference crops, K2 and K5) and the K4 concept (磨坊放大)",
+  "unity_import_verified": "see artifacts/village-houses-unity/ (local Unity batch check, not committed)",
+  "based_on": "new piece (work pack 2026-12-04 QB02)"
+}
