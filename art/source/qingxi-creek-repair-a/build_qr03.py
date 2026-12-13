@@ -1,5 +1,5 @@
 # QR03 silted irrigation channel = broken QS04 (A, Johnnnny0823) - docs/execution/2026-12-07/A-150h-creek-repair-states.md batch 1.
-#   Same section and end faces as QS04 (inner 1.0, depth 0.6, wall 0.35, 4 m; ground z=0, bed z=-0.45, top z=+0.15) so they swap.
+#   Same section and end faces as QS04 (v002b: inner 0.8, depth 0.38, wall 0.3, 4 m; ground z=0, bed z=-0.14, top z=+0.24) so they swap.
 #   Pieces: Silted (sample, mud almost flush with the wall top), HalfCleared (one side dug to the bed, hoe marks on the cut face),
 #   Blocked (downstream mouth plugged with mud and dead branches). A few capstones loose and leaning inwards.
 #   Mud is its own object <ID>_Mud_LOD0-2 with its own 1024 textures (core's QR01 cracked-mud material can replace it later).
@@ -17,7 +17,7 @@ exec(src[src.index('IW, WT, BED'):src.index('PIECES = {')])      # IW WT BED TOP
 PKG = 'docs/execution/2026-12-07/A-150h-creek-repair-states.md'
 
 
-def mud_mat(name):
+def mud_mat(name, pz=None):
     m = bpy.data.materials.new(name); N, L, B = K.nodes(m)
     ob = N.new('ShaderNodeTexCoord').outputs['Object']; oz = K.obj_z(N, L)
     big = K.nz(N, L, 1.2, 4, .55, None, ob)
@@ -26,8 +26,12 @@ def mud_mat(name):
     dry = K.mask(N, L, K.mth(N, L, 'ADD', K.mth(N, L, 'MULTIPLY', big, .5), K.mth(N, L, 'MULTIPLY', oz, 2.0)), .38, .52)       # higher mud dries paler
     c = K.mix(N, L, K.mth(N, L, 'MULTIPLY', dry, .8), c, K.ramp(N, L, K.nz(N, L, 9, 5, .6, None, ob), CFG.get('dryc', [(.4, (.2, .155, .105)), (.6, (.27, .215, .15))])))
     c = K.mix(N, L, K.mth(N, L, 'MULTIPLY', K.mask(N, L, K.nz(N, L, 30, 3, .5, None, ob), .68, .71), .7), c, (.20, .19, .16))   # grit
+    rgh = K.mth(N, L, 'ADD', CFG.get('wetr', .62), K.mth(N, L, 'MULTIPLY', dry, .95 - CFG.get('wetr', .62)))
+    if pz is not None:                                                # v002b review: puddles standing in the low spots of the mud
+        pud = K.mth(N, L, 'SUBTRACT', 1, K.mask(N, L, K.mth(N, L, 'ADD', oz, K.mth(N, L, 'MULTIPLY', K.nz(N, L, 6, 3, .5, None, ob), .008)), pz, pz + .012))
+        c = K.mix(N, L, K.mth(N, L, 'MULTIPLY', pud, .9), c, (.028, .032, .026)); rgh = K.mth(N, L, 'ADD', K.mth(N, L, 'MULTIPLY', rgh, K.mth(N, L, 'SUBTRACT', 1, pud)), K.mth(N, L, 'MULTIPLY', pud, .04))
     L.new(c, B.inputs['Base Color'])
-    L.new(K.mth(N, L, 'ADD', CFG.get('wetr', .62), K.mth(N, L, 'MULTIPLY', dry, .95 - CFG.get('wetr', .62))), B.inputs['Roughness'])                                 # wet = glossy
+    L.new(rgh, B.inputs['Roughness'])                                 # wet = glossy
     nm = N.new('ShaderNodeNormalMap'); L.new(V.img(N, 'brown_mud_02_nor_gl_2k.png', vec, 'Non-Color').outputs['Color'], nm.inputs['Color'])
     L.new(K.bump(N, L, K.nz(N, L, 18, 8, .7, None, ob), .3, .008, nm.outputs['Normal']), B.inputs['Normal'])
     return m
@@ -70,7 +74,7 @@ def lean_caps(parts, rr, n):
 
 
 def branches(name, rr, n, x0, x1, zc):
-    wm = K.old_wood(name + '_WoodProc', axis='X', cols=K.WOOD_GREY); out = []
+    wm = K.old_wood(name + '_WoodProc', axis='X', cols=((.075, .048, .026), (.2, .135, .075), (.33, .24, .15))); out = []
     for i in range(n):
         ln = rr.uniform(.6, 1.4); r = rr.uniform(.025, .05)
         b = K.hewn_box(f'{name}_Br{i}', (0, 0, 0), (ln, r * 2, r * 2), wm, wob=2.0)
@@ -94,15 +98,21 @@ def build(pid, P):
     if os.path.exists(os.path.join(d, f'{pid}_{Q.VER}.fbx')) and not FORCE: print('SKIP', pid); return
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.world = bpy.data.worlds.new('W')
     rr = random.Random(P['seed']); L = 4.0; x0, x1 = -2, 2
-    mat = Q.work_stone(pid + '_Proc', moss=1.0, wl=WL, reach=.22)
+    mat = Q.qs01_granite(pid + '_Proc', moss=1.2, wl=WL, reach=.25)
     walls = wall(pid + '_WallL', x0, x1, 1, mat, rr) + wall(pid + '_WallR', x0, x1, -1, mat, rr)
     lean_caps(walls, rr, P.get('lean', 3))
+    falls = []                                                        # v002b review: stretches of wall collapsed, their blocks lying in the ditch
+    for zi, (cx, side, w) in enumerate(P.get('collapse', ())):
+        for o in walls:
+            if o.get('keepmat'): continue
+            c = sum((v.co for v in o.data.vertices), Vector()) / len(o.data.vertices)
+            if abs(c.x - cx) < w / 2 and c.y * side > 0 and c.z > (FOUND + WALL_TOP) / 2 - .02: falls.append((o, c, side))
     parts = walls + bed(pid + '_Bed', x0, x1, mat, rr)
     sd = Vector((rr.uniform(0, 50), rr.uniform(0, 50), 0))
-    lump = lambda x, y, a=CFG.get('lump', .07): a * noise.noise(sd + Vector((x * 1.6, y * 1.6, 0))) + a * .6 * noise.noise(sd + Vector((x * 4, y * 4, 7))) + .012 * noise.noise(sd + Vector((x * 7, y * 7, 3)))
+    lump = lambda x, y, a=CFG.get('lump', .1): a * noise.noise(sd + Vector((x * 1.6, y * 1.6, 0))) + a * .6 * noise.noise(sd + Vector((x * 4, y * 4, 7))) + .012 * noise.noise(sd + Vector((x * 7, y * 7, 3)))
     kind = P['kind']
     if kind == 'silted':
-        zf = lambda x, y: TOP - .09 + lump(x, y) - .05 * (1 - (2 * y / IW) ** 2) * 0 + .03 * (abs(2 * y / IW) ** 3)   # mud rises against the walls
+        zf = lambda x, y: TOP - .13 + lump(x, y) - .05 * (1 - (2 * y / IW) ** 2) * 0 + .03 * (abs(2 * y / IW) ** 3)   # mud rises against the walls
     elif kind == 'half':
         def zf(x, y):
             e = .05 * math.sin(x * 1.3 + 1) + .04 * noise.noise(sd + Vector((x * 2, 0, 0)))                        # dig edge wanders
@@ -119,9 +129,20 @@ def build(pid, P):
         st = K.cut_stone(f'{pid}_Fall{i}', (rr.uniform(.26, .4), rr.uniform(.18, .26), rr.uniform(.13, .18)), mat, seed=rr.randint(1, 999), chip=1.3, res=.03)
         st.rotation_euler = (rr.uniform(-.5, .5), sd_ * rr.uniform(.2, .6), rr.uniform(0, 3.1)); st.location = (x, y, z + .03)
         Q.apply_all(st); bpy.ops.object.transform_apply(location=True); K.set_tv(st, [rr.random()] * len(st.data.vertices)); parts.append(st)
-    mud = mud_surface(pid + '_Mud', L, rr, zf); mud.data.materials.append(mud_mat(pid + '_MudProc'))
+    for o, c, side in falls:                                         # tip each fallen block over into the channel and drop it onto the mud
+        a = side * rr.uniform(.6, 1.5); ca, sa = math.cos(a), math.sin(a); tx = Vector((rr.uniform(-.15, .15), -side * rr.uniform(.25, .5), 0))
+        for v in o.data.vertices:
+            d_ = v.co - c; v.co = c + Vector((d_.x, d_.y * ca - d_.z * sa, d_.y * sa + d_.z * ca)) + tx
+        o.data.update(); zmin = min(v.co.z for v in o.data.vertices); nc = c + tx
+        zs = zf(nc.x, max(-IW / 2 + .05, min(IW / 2 - .05, nc.y))) or BED
+        for v in o.data.vertices: v.co.z += zs - zmin - .04
+        o.data.update()
+    mud = mud_surface(pid + '_Mud', L, rr, zf)
+    mzs = sorted(v.co.z for v in mud.data.vertices if v.co.z > BED + .01)
+    mud.data.materials.append(mud_mat(pid + '_MudProc', mzs[int(len(mzs) * .12)] if mzs else None))
     extra = branches(pid, rr, P.get('branches', 3), -1.6, 1.6, TOP - .08) if kind != 'blocked' else branches(pid, rr, 11, .5, 1.9, TOP - .05)
     for o in parts:
+        if o.get('keepmat'): continue
         o.data.materials.clear(); o.data.materials.append(mat)
     o = Q.join(parts, pid); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     Q.decimate(o, min(1, 16000 / Q.tris(o))); Q.uv_unwrap(o, margin=.004, angle=50)
@@ -147,9 +168,9 @@ def build(pid, P):
 
 
 PIECES = {
-    'QR03_Silted': dict(zh='淤住的水渠 淤滿（泥面跟渠壁頂差不多平、三塊蓋石往內倒）', kind='silted', seed=3031, lean=3),
-    'QR03_HalfCleared': dict(zh='淤住的水渠 清了一半（一邊挖到見底、一邊還是泥，切面有鋤頭痕）', kind='half', seed=3047, lean=2, branches=1),
-    'QR03_Blocked': dict(zh='淤住的水渠 渠口堵住（下游端被泥和枯枝塞滿）', kind='blocked', seed=3061, lean=2),
+    'QR03_Silted': dict(zh='淤住的水渠 淤滿（泥面跟渠壁頂差不多平、三塊蓋石往內倒）', kind='silted', seed=3031, lean=3, collapse=((-.9, 1, .9), (1.1, -1, .7))),
+    'QR03_HalfCleared': dict(zh='淤住的水渠 清了一半（一邊挖到見底、一邊還是泥，切面有鋤頭痕）', kind='half', seed=3047, lean=2, branches=1, collapse=((.6, 1, .8),)),
+    'QR03_Blocked': dict(zh='淤住的水渠 渠口堵住（下游端被泥和枯枝塞滿）', kind='blocked', seed=3061, lean=2, collapse=((1.2, -1, .9),)),
 }
 for pid, P in PIECES.items():
     if not ONLY or pid in ONLY: build(pid, P)

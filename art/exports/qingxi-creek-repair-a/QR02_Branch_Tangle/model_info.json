@@ -4,9 +4,9 @@
   "slot": "A1_QingxiCreek_Deadwood",
   "state": "broken (dry creek stage)",
   "size_m": {
-    "x": 3.11,
-    "y": 2.07,
-    "z": 1.17
+    "x": 3.79,
+    "y": 2.04,
+    "z": 1.58
   },
   "texture_resolution_px": {
     "QR02_Branch_Tangle_Albedo.png": [
@@ -33,28 +33,28 @@
   "origin": "bottom centre at ground z=0; front -Y (Blender) / -Z (FBX)",
   "budget_per_lod": {
     "LOD0": {
-      "triangles": 2896,
+      "triangles": 4684,
       "materials": 1
     },
     "LOD1": {
-      "triangles": 1448,
+      "triangles": 2342,
       "materials": 1
     },
     "LOD2": {
-      "triangles": 434,
+      "triangles": 702,
       "materials": 1
     }
   },
   "detailObjects": [
     "QR02_Branch_Tangle_Detail_Straw"
   ],
-  "detail_triangles": 15600,
+  "detail_triangles": 19436,
   "collision": {
     "objects": [
       "QR02_Branch_Tangle_Collision"
     ],
     "type": "convex MeshCollider",
-    "triangles": 82
+    "triangles": 104
   },
   "sockets": [],
   "textures": "Albedo sRGB; Normal OpenGL (Unity: Normal map); ORM = R AO, G roughness, B metallic; MaskURP = R metallic, G AO, A smoothness"

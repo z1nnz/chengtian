@@ -5,13 +5,13 @@
   "state": "broken (dry creek stage)",
   "interface": {
     "same_as": "QS04",
-    "inner_width_m": 1.0,
-    "inner_depth_m": 0.6,
-    "wall_thickness_m": 0.35,
+    "inner_width_m": 0.8,
+    "inner_depth_m": 0.38,
+    "wall_thickness_m": 0.3,
     "segment_length_m": 4.0,
     "ground_z": 0,
-    "bed_top_z": -0.45,
-    "wall_top_z": 0.15,
+    "bed_top_z": -0.14,
+    "wall_top_z": 0.24,
     "flow": "+X"
   },
   "meshes": "LOD0-2 = walls+bed (2048 textures); <ID>_Mud_LOD0-2 (1024); <ID>_Branches_LOD0-2 (512); Collision_Mud is the mud LOD2 (non-convex MeshCollider)",
@@ -71,46 +71,46 @@
   "origin": "bottom centre at ground z=0; front -Y (Blender) / -Z (FBX)",
   "budget_per_lod": {
     "LOD0": {
-      "triangles": 15998,
+      "triangles": 16000,
       "materials": 1
     },
     "LOD1": {
-      "triangles": 7998,
+      "triangles": 8000,
       "materials": 1
     },
     "LOD2": {
-      "triangles": 2376,
+      "triangles": 2399,
       "materials": 1
     },
     "Mud_LOD0": {
-      "triangles": 5000,
+      "triangles": 4718,
       "materials": 1
     },
     "Mud_LOD1": {
-      "triangles": 2500,
+      "triangles": 2358,
       "materials": 1
     },
     "Mud_LOD2": {
-      "triangles": 750,
+      "triangles": 706,
       "materials": 1
     },
     "Branches_LOD0": {
-      "triangles": 316,
+      "triangles": 268,
       "materials": 1
     },
     "Branches_LOD1": {
-      "triangles": 158,
+      "triangles": 134,
       "materials": 1
     },
     "Branches_LOD2": {
-      "triangles": 46,
+      "triangles": 40,
       "materials": 1
     }
   },
   "detailObjects": [
     "QR03_HalfCleared_Detail_Litter"
   ],
-  "detail_triangles": 3576,
+  "detail_triangles": 3720,
   "collision": {
     "objects": [
       "QR03_HalfCleared_Collision_WallL",
@@ -118,7 +118,7 @@
       "QR03_HalfCleared_Collision_Mud"
     ],
     "type": "convex MeshCollider",
-    "triangles": 774
+    "triangles": 730
   },
   "sockets": [
     "Socket_FlowIn",
