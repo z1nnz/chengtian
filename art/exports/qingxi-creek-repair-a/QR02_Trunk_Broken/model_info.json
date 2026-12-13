@@ -28,7 +28,7 @@
   },
   "detail_texture": "../_shared/QS_LeafAtlas.png (Detail_Straw: dry grass caught in forks + leaves under the log)",
   "asset": "QR02_Trunk_Broken",
-  "version": "v001",
+  "version": "v002",
   "author": "A (Johnnnny0823)",
   "origin": "bottom centre at ground z=0; front -Y (Blender) / -Z (FBX)",
   "budget_per_lod": {

@@ -4,9 +4,9 @@
   "slot": "A1_QingxiCreek_Deadwood",
   "state": "broken (dry creek stage)",
   "size_m": {
-    "x": 5.66,
-    "y": 2.48,
-    "z": 1.08
+    "x": 6.56,
+    "y": 3.57,
+    "z": 1.87
   },
   "texture_resolution_px": {
     "QR02_Trunk_Roots_Albedo.png": [
@@ -28,33 +28,33 @@
   },
   "detail_texture": "../_shared/QS_LeafAtlas.png (Detail_Straw: dry grass caught in forks + leaves under the log)",
   "asset": "QR02_Trunk_Roots",
-  "version": "v001",
+  "version": "v002",
   "author": "A (Johnnnny0823)",
   "origin": "bottom centre at ground z=0; front -Y (Blender) / -Z (FBX)",
   "budget_per_lod": {
     "LOD0": {
-      "triangles": 4542,
+      "triangles": 6700,
       "materials": 1
     },
     "LOD1": {
-      "triangles": 2270,
+      "triangles": 3350,
       "materials": 1
     },
     "LOD2": {
-      "triangles": 677,
+      "triangles": 1004,
       "materials": 1
     }
   },
   "detailObjects": [
     "QR02_Trunk_Roots_Detail_Straw"
   ],
-  "detail_triangles": 12376,
+  "detail_triangles": 13556,
   "collision": {
     "objects": [
       "QR02_Trunk_Roots_Collision"
     ],
     "type": "convex MeshCollider",
-    "triangles": 114
+    "triangles": 120
   },
   "sockets": [],
   "textures": "Albedo sRGB; Normal OpenGL (Unity: Normal map); ORM = R AO, G roughness, B metallic; MaskURP = R metallic, G AO, A smoothness"

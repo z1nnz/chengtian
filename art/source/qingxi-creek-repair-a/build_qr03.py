@@ -11,6 +11,7 @@ KIT, COM, OUT = AV[:3]; ONLY = [a for a in AV[3:] if not a.startswith('--')]; FO
 CFG = json.loads(next((a[6:] for a in AV if a.startswith('--cfg=')), '{}'))
 sys.path.insert(0, KIT); sys.path.insert(0, COM)
 import ct_mats as K, qs_common as Q
+import look_v2 as V
 src = open(os.path.join(COM, 'build_qs04.py'), encoding='utf-8').read()
 exec(src[src.index('IW, WT, BED'):src.index('PIECES = {')])      # IW WT BED TOP CAPH WL WALL_TOP, bend_obj, wall(), bed() from QS04
 PKG = 'docs/execution/2026-12-07/A-150h-creek-repair-states.md'
@@ -20,13 +21,15 @@ def mud_mat(name):
     m = bpy.data.materials.new(name); N, L, B = K.nodes(m)
     ob = N.new('ShaderNodeTexCoord').outputs['Object']; oz = K.obj_z(N, L)
     big = K.nz(N, L, 1.2, 4, .55, None, ob)
-    c = K.ramp(N, L, K.nz(N, L, 5, 6, .6, None, ob), CFG.get('mudc', [(.3, (.05, .034, .02)), (.7, (.12, .085, .052))]))
+    vec, _ = V.scan_vec(N, L, 1.6, False)                         # v002: scanned mud (brown_mud_02) instead of noise
+    c = K.mix(N, L, 1, V.img(N, 'brown_mud_02_diff_2k.png', vec).outputs['Color'], (.8, .75, .7), 'MULTIPLY')
     dry = K.mask(N, L, K.mth(N, L, 'ADD', K.mth(N, L, 'MULTIPLY', big, .5), K.mth(N, L, 'MULTIPLY', oz, 2.0)), .38, .52)       # higher mud dries paler
     c = K.mix(N, L, K.mth(N, L, 'MULTIPLY', dry, .8), c, K.ramp(N, L, K.nz(N, L, 9, 5, .6, None, ob), CFG.get('dryc', [(.4, (.2, .155, .105)), (.6, (.27, .215, .15))])))
     c = K.mix(N, L, K.mth(N, L, 'MULTIPLY', K.mask(N, L, K.nz(N, L, 30, 3, .5, None, ob), .68, .71), .7), c, (.20, .19, .16))   # grit
     L.new(c, B.inputs['Base Color'])
     L.new(K.mth(N, L, 'ADD', CFG.get('wetr', .62), K.mth(N, L, 'MULTIPLY', dry, .95 - CFG.get('wetr', .62))), B.inputs['Roughness'])                                 # wet = glossy
-    L.new(K.bump(N, L, K.nz(N, L, 18, 8, .7, None, ob), .6, .012), B.inputs['Normal'])
+    nm = N.new('ShaderNodeNormalMap'); L.new(V.img(N, 'brown_mud_02_nor_gl_2k.png', vec, 'Non-Color').outputs['Color'], nm.inputs['Color'])
+    L.new(K.bump(N, L, K.nz(N, L, 18, 8, .7, None, ob), .3, .008, nm.outputs['Normal']), B.inputs['Normal'])
     return m
 
 
