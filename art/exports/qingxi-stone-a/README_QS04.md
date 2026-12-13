@@ -69,3 +69,10 @@
 - 檔名從 `<ID>_v001` 改為 `<ID>_v002`，照核心組慣例直接取代 v001；貼圖檔名不變、內容更新。
 
 - 重建 v002 需要 Poly Haven 掃描（CC0，2k）：`mossy_rock`、`brown_mud_02`、`bark_brown_02`，放同一個資料夾（檔名 `<名稱>_diff_2k.png`、`_nor_gl_2k.png`、`_rough_2k.png`），用環境變數 `YJ_POLYHAVEN` 指過去（預設 `D:/yj-assets/polyhaven/`）。共用外觀在 `look_v2.py`；驗收場景渲染用 `scene_v2.py`，各類總表在 `art/previews/<包>/<類>/<類>_v002_scene.jpg`。
+
+## v002b（2026-12-14）審查修正
+
+依 PR 審查意見修改（檔名仍是 `_v002`，直接覆蓋）：
+
+- QS04：改成方整石塊（1–2 cm 倒角、鑿面、偶爾缺角），牆兩層、底鋪石板加幾顆卵石，溝深約 0.38 m；QS01 花崗岩，苔只在縫裡和背陰面。
+- 驗收渲染改用 channel 模式（地面在溝的位置挖開），看得到真的溝。

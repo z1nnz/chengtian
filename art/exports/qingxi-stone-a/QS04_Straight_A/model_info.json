@@ -3,14 +3,14 @@
   "package": "docs/execution/2026-12-04/A-150h-stone-and-water.md",
   "slot": "A1_QingxiVillage_IrrigationChannel",
   "interface": {
-    "inner_width_m": 1.0,
-    "inner_depth_m": 0.6,
-    "wall_thickness_m": 0.35,
+    "inner_width_m": 0.8,
+    "inner_depth_m": 0.38,
+    "wall_thickness_m": 0.3,
     "segment_length_m": 4.0,
     "ground_z": 0,
-    "bed_top_z": -0.45,
-    "wall_top_z": 0.15,
-    "water_surface_z": -0.15000000000000002,
+    "bed_top_z": -0.14,
+    "wall_top_z": 0.24,
+    "water_surface_z": 0.06,
     "flow": "+X; ends flat at x = -L/2 and the end socket"
   },
   "bend_deg": 0.0,
@@ -46,7 +46,7 @@
       "materials": 1
     },
     "LOD2": {
-      "triangles": 2368,
+      "triangles": 2394,
       "materials": 1
     }
   },
