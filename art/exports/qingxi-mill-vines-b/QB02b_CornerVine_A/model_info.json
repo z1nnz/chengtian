@@ -1,6 +1,6 @@
 {
   "asset": "QB02b_CornerVine_A",
-  "version": "v001",
+  "version": "v002",
   "minTier": "standard",
   "detailObjects": [],
   "name_zh": "青溪爬牆藤 QB02b 轉角 A（轉角一根老藤）",
@@ -8,19 +8,19 @@
   "note": "青溪爬牆藤 QB02（工作包 2026-12-04 B 第二批）：先長藤再長葉。藤在牆面上用空間殖民法從牆腳長出、繞過窗洞，粗細照管徑法則，老藤出牆腳 2–4 公分、越往上越細，老藤上每 10–20 公分有小氣根抓牆；葉子是掌狀三大裂＋兩小基裂、心形葉基、邊緣有齒的彎小網格（每片 48 面，葉面拱起、葉尖下垂、微扭），離牆有角度，大小差兩倍，老葉深、新葉嫩黃綠。背面平貼 y = 0 的牆面、往 -Y 長，最厚 0.35 m；原點在底邊中點，可左右鏡射用（葉子雙面）。牆腳 22 公分內不長葉（老藤裸露）。",
   "budget_per_lod": {
     "LOD0": {
-      "triangles": 41338,
+      "triangles": 28800,
       "objects": 1,
       "objects_without_detail": 1,
       "materials": 2
     },
     "LOD1": {
-      "triangles": 20668,
+      "triangles": 14400,
       "objects": 1,
       "objects_without_detail": 1,
       "materials": 2
     },
     "LOD2": {
-      "triangles": 6200,
+      "triangles": 4319,
       "objects": 1,
       "objects_without_detail": 1,
       "materials": 2
@@ -73,19 +73,19 @@
   "up": "+Z (Blender); FBX exported Y-up, -Z forward, transforms baked",
   "origin": "the foot of the outside corner: the front wall face y = 0 along +x, the side wall face x = 0 along +y, the house in x > 0, y > 0; growth towards -y and -x; z = 0 at the root",
   "dimensions_m": [
-    1.649,
-    1.6073,
-    2.4301
+    1.7315,
+    1.6643,
+    2.7303
   ],
   "bounds_min_m": [
-    -0.2602,
-    -0.2207,
+    -0.2618,
+    -0.2544,
     0.0
   ],
   "bounds_max_m": [
-    1.3888,
-    1.3866,
-    2.4301
+    1.4696,
+    1.4099,
+    2.7303
   ],
   "size_limit_m": [
     2.0500000000000003,
@@ -95,38 +95,38 @@
   "pieces": {
     "Main": {
       "dims_m": [
-        1.649,
-        1.6073,
-        2.4301
+        1.7315,
+        1.6643,
+        2.7303
       ],
       "min": [
-        -0.2602,
-        -0.2207,
+        -0.2618,
+        -0.2544,
         0.0
       ],
       "max": [
-        1.3888,
-        1.3866,
-        2.4301
+        1.4696,
+        1.4099,
+        2.7303
       ]
     }
   },
   "lods": {
     "Wood": {
-      "LOD0": 23050,
-      "LOD1": 11500,
-      "LOD2": 3560
+      "LOD0": 20496,
+      "LOD1": 10224,
+      "LOD2": 3071
     },
     "Main": {
-      "LOD0": 18288,
-      "LOD1": 9168,
-      "LOD2": 2640
+      "LOD0": 8304,
+      "LOD1": 4176,
+      "LOD2": 1248
     }
   },
   "lod_totals": {
-    "LOD0": 41338,
-    "LOD1": 20668,
-    "LOD2": 6200
+    "LOD0": 28800,
+    "LOD1": 14400,
+    "LOD2": 4319
   },
   "lod_rule": "LOD1 about 50%, LOD2 about 15% of LOD0 (detail parts dropped first, then collapse decimate)",
   "materials": [
@@ -183,36 +183,34 @@
     "QB02b_CornerVine_A_LOD1.001",
     "QB02b_CornerVine_A_LOD2.001"
   ],
-  "glb": "QB02b_CornerVine_A_v001.glb",
+  "glb": "QB02b_CornerVine_A_v002.glb",
   "interface": {
-    "coverage": 0.271,
+    "coverage": 0.232,
     "window_covered_share": [],
     "leaves_per_lod": {
-      "LOD0": 381,
-      "LOD1": 191,
-      "LOD2": 55
+      "LOD0": 173,
+      "LOD1": 87,
+      "LOD2": 26
     },
     "root_diameter_m": [
-      0.0121,
-      0.0292,
-      0.0044,
-      0.038
+      0.0264,
+      0.0228
     ],
     "leaf_length_m": [
-      0.0364,
-      0.2342
+      0.0586,
+      0.2551
     ],
-    "rootlets": 414,
-    "lifted_m": 0.008
+    "rootlets": 287,
+    "lifted_m": 0.0062
   },
   "modeling_method": "procedural growth (art/source/qingxi-mill-vines-b/qb02_vines.py: space colonisation on the wall plane, pipe-rule radii, bent leaf meshes after docs/standards/material-kit section 8); procedural shaders baked to two atlases (leaves 2048, wood 1024); leaf LODs thinned and enlarged after undergrowth-c",
   "texel_density_px_per_m": {
     "Main": {
       "visible": {
-        "p10": 577.1,
-        "median": 589.8,
-        "p90": 601.9,
-        "area_m2": 5.4
+        "p10": 608.1,
+        "median": 626.6,
+        "p90": 643.9,
+        "area_m2": 5.1
       },
       "inside_or_covered": null,
       "atlas_px": 2048,
@@ -220,10 +218,10 @@
     },
     "Wood": {
       "visible": {
-        "p10": 219.3,
-        "median": 228.7,
-        "p90": 438.3,
-        "area_m2": 1.3
+        "p10": 211.2,
+        "median": 214.3,
+        "p90": 256.1,
+        "area_m2": 1.2
       },
       "inside_or_covered": null,
       "atlas_px": 1024,

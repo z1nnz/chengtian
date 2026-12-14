@@ -1,6 +1,6 @@
 {
   "asset": "QB02c_EaveVine_B",
-  "source": "art/source/qingxi-mill-vines-b/blend/QB02c_EaveVine_B_v001.blend",
+  "source": "art/source/qingxi-mill-vines-b/blend/QB02c_EaveVine_B_v002.blend",
   "same_geometry": true,
   "render_of": "exported LOD0 with baked textures",
   "views": [
@@ -12,9 +12,9 @@
         0
       ],
       "camera_location": [
-        0.0133,
-        -8.0961,
-        0.5245
+        -0.0178,
+        -8.3931,
+        0.506
       ],
       "projection": "orthographic",
       "framing_checked": true
@@ -27,9 +27,9 @@
         0
       ],
       "camera_location": [
-        8.006,
-        -0.1034,
-        0.5245
+        8.2469,
+        -0.1284,
+        0.506
       ],
       "projection": "orthographic",
       "framing_checked": true
@@ -42,9 +42,9 @@
         0
       ],
       "camera_location": [
-        0.0133,
-        7.8894,
-        0.5245
+        -0.0178,
+        8.1364,
+        0.506
       ],
       "projection": "orthographic",
       "framing_checked": true
@@ -57,9 +57,9 @@
         0
       ],
       "camera_location": [
-        -7.9794,
-        -0.1034,
-        0.5245
+        -8.2826,
+        -0.1284,
+        0.506
       ],
       "projection": "orthographic",
       "framing_checked": true
@@ -72,9 +72,9 @@
         0.45
       ],
       "camera_location": [
-        5.3989,
-        -5.489,
-        2.948
+        5.5511,
+        -5.6973,
+        3.012
       ],
       "projection": "orthographic",
       "framing_checked": true
@@ -87,9 +87,9 @@
         0.45
       ],
       "camera_location": [
-        5.3989,
-        5.2823,
-        2.948
+        5.5511,
+        5.4406,
+        3.012
       ],
       "projection": "orthographic",
       "framing_checked": true
@@ -102,9 +102,9 @@
         0.45
       ],
       "camera_location": [
-        -5.3723,
-        5.2823,
-        2.948
+        -5.5868,
+        5.4406,
+        3.012
       ],
       "projection": "orthographic",
       "framing_checked": true
@@ -117,9 +117,9 @@
         0.45
       ],
       "camera_location": [
-        -5.3723,
-        -5.489,
-        2.948
+        -5.5868,
+        -5.6973,
+        3.012
       ],
       "projection": "orthographic",
       "framing_checked": true
@@ -132,9 +132,9 @@
         1
       ],
       "camera_location": [
-        0.0133,
-        -0.1034,
-        8.5172
+        -0.0178,
+        -0.1284,
+        8.7708
       ],
       "projection": "orthographic",
       "framing_checked": true
@@ -147,9 +147,9 @@
         1
       ],
       "camera_location": [
-        0.0133,
-        -5.7551,
-        6.1762
+        -0.0178,
+        -5.9724,
+        6.3501
       ],
       "projection": "orthographic",
       "framing_checked": true

@@ -6,14 +6,14 @@
       "pass": true,
       "detail": {
         "min": [
-          -1.2569,
-          -0.2668,
+          -1.1527,
+          -0.2495,
           0.0
         ],
         "max": [
-          1.252,
-          -0.0015,
-          1.8929
+          1.1806,
+          -0.0014,
+          1.8578
         ],
         "box_m": [
           [
@@ -35,15 +35,15 @@
       "detail": {
         "min_z": 0.0,
         "design_min_z": 0.0,
-        "largest_clamp_m": 0.00018
+        "largest_clamp_m": 1e-05
       }
     },
     {
       "check": "back_flat_on_wall_depth_035",
       "pass": true,
       "detail": {
-        "y_min_m": -0.2668,
-        "y_max_m": -0.0015,
+        "y_min_m": -0.2495,
+        "y_max_m": -0.0014,
         "depth_limit_m": 0.35
       }
     },
@@ -52,8 +52,7 @@
       "pass": true,
       "detail": {
         "root_diameters_m": [
-          0.0376,
-          0.0354
+          0.038
         ]
       }
     },
@@ -62,24 +61,24 @@
       "pass": true,
       "detail": {
         "leaf_length_min_max_m": [
-          0.0364,
-          0.2219
+          0.0435,
+          0.2042
         ],
-        "leaves": 255
+        "leaves": 100
       }
     },
     {
       "check": "rootlets_grip_the_wall",
       "pass": true,
       "detail": {
-        "rootlets": 320
+        "rootlets": 259
       }
     },
     {
       "check": "wall_shows_through_40_to_80",
       "pass": true,
       "detail": {
-        "covered_share_of_wall": 0.343,
+        "covered_share_of_wall": 0.239,
         "note": "front view, 2 cm cells, LOD0"
       }
     },
@@ -96,9 +95,9 @@
       "pass": true,
       "detail": {
         "leaves_per_lod": {
-          "LOD0": 273,
-          "LOD1": 136,
-          "LOD2": 40
+          "LOD0": 118,
+          "LOD1": 59,
+          "LOD2": 17
         }
       }
     },
@@ -106,7 +105,7 @@
       "check": "flowers_in_clusters",
       "pass": true,
       "detail": {
-        "flowers": 116,
+        "flowers": 145,
         "clusters": 18,
         "note": "open five-petal flowers, at least 6 a cluster; buds besides"
       }
@@ -116,22 +115,22 @@
       "pass": true,
       "detail": {
         "triangles": {
-          "LOD0": 33714,
-          "LOD1": 16856,
-          "LOD2": 5056
+          "LOD0": 24648,
+          "LOD1": 12324,
+          "LOD2": 3696
         },
         "LOD1": 0.5,
         "LOD2": 0.15,
         "per_group": {
           "Wood": {
-            "LOD0": 17758,
-            "LOD1": 8908,
-            "LOD2": 2684
+            "LOD0": 12914,
+            "LOD1": 6712,
+            "LOD2": 2038
           },
           "Main": {
-            "LOD0": 15956,
-            "LOD1": 7948,
-            "LOD2": 2372
+            "LOD0": 11734,
+            "LOD1": 5612,
+            "LOD2": 1658
           }
         }
       }
@@ -141,14 +140,14 @@
       "pass": true,
       "detail": {
         "fbx_lod0_dims_m": [
-          2.5089,
-          0.2653,
-          1.8929
+          2.3333,
+          0.2481,
+          1.8578
         ],
         "blend_dims_m": [
-          2.5089,
-          0.2653,
-          1.8929
+          2.3333,
+          0.2481,
+          1.8578
         ],
         "tolerance_m": 0.02,
         "max_error_m": 4e-05
@@ -178,7 +177,7 @@
       "check": "glb_written",
       "pass": true,
       "detail": {
-        "bytes": 4904380
+        "bytes": 3679680
       }
     },
     {
@@ -188,7 +187,7 @@
     }
   ],
   "all_pass": true,
-  "seconds": 151,
+  "seconds": 149,
   "not_checked": [
     "in-engine lighting and walking (see the Unity report)",
     "mobile frame rate (not measured)"

@@ -6,14 +6,14 @@
       "pass": true,
       "detail": {
         "min": [
-          -1.0432,
-          -0.1794,
+          -1.0457,
+          -0.1914,
           0.0
         ],
         "max": [
-          1.041,
+          1.0042,
           -0.0015,
-          0.7439
+          0.6668
         ],
         "box_m": [
           [
@@ -42,7 +42,7 @@
       "check": "back_flat_on_wall_depth_035",
       "pass": true,
       "detail": {
-        "y_min_m": -0.1794,
+        "y_min_m": -0.1914,
         "y_max_m": -0.0015,
         "depth_limit_m": 0.35
       }
@@ -52,8 +52,9 @@
       "pass": true,
       "detail": {
         "root_diameters_m": [
-          0.0225,
-          0.0233
+          0.0278,
+          0.0208,
+          0.0368
         ]
       }
     },
@@ -62,24 +63,24 @@
       "pass": true,
       "detail": {
         "leaf_length_min_max_m": [
-          0.0328,
-          0.1609
+          0.0334,
+          0.1972
         ],
-        "leaves": 181
+        "leaves": 154
       }
     },
     {
       "check": "rootlets_grip_the_wall",
       "pass": true,
       "detail": {
-        "rootlets": 44
+        "rootlets": 79
       }
     },
     {
       "check": "wall_shows_through_40_to_80",
       "pass": true,
       "detail": {
-        "covered_share_of_wall": 0.458,
+        "covered_share_of_wall": 0.502,
         "note": "front view, 2 cm cells, LOD0"
       }
     },
@@ -96,9 +97,9 @@
       "pass": true,
       "detail": {
         "leaves_per_lod": {
-          "LOD0": 181,
-          "LOD1": 90,
-          "LOD2": 26
+          "LOD0": 154,
+          "LOD1": 77,
+          "LOD2": 22
         }
       }
     },
@@ -107,22 +108,22 @@
       "pass": true,
       "detail": {
         "triangles": {
-          "LOD0": 13604,
-          "LOD1": 6801,
-          "LOD2": 2040
+          "LOD0": 13328,
+          "LOD1": 6664,
+          "LOD2": 1998
         },
         "LOD1": 0.5,
         "LOD2": 0.15,
         "per_group": {
           "Wood": {
-            "LOD0": 4964,
-            "LOD1": 2529,
-            "LOD2": 792
+            "LOD0": 5936,
+            "LOD1": 2968,
+            "LOD2": 942
           },
           "Main": {
-            "LOD0": 8640,
-            "LOD1": 4272,
-            "LOD2": 1248
+            "LOD0": 7392,
+            "LOD1": 3696,
+            "LOD2": 1056
           }
         }
       }
@@ -132,17 +133,17 @@
       "pass": true,
       "detail": {
         "fbx_lod0_dims_m": [
-          2.0843,
-          0.1779,
-          0.7439
+          2.0499,
+          0.1899,
+          0.6668
         ],
         "blend_dims_m": [
-          2.0843,
-          0.1779,
-          0.7439
+          2.0499,
+          0.1899,
+          0.6668
         ],
         "tolerance_m": 0.02,
-        "max_error_m": 4e-05
+        "max_error_m": 3e-05
       }
     },
     {
@@ -169,7 +170,7 @@
       "check": "glb_written",
       "pass": true,
       "detail": {
-        "bytes": 2668444
+        "bytes": 2582152
       }
     },
     {
@@ -179,7 +180,7 @@
     }
   ],
   "all_pass": true,
-  "seconds": 154,
+  "seconds": 171,
   "not_checked": [
     "in-engine lighting and walking (see the Unity report)",
     "mobile frame rate (not measured)"

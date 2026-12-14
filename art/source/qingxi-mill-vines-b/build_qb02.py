@@ -105,32 +105,37 @@ VARIANTS = {
     'QB02a_WallVine_A': dict(w=3., h=3., roots=[(-1.05, 0.), (-.35, 0.), (.75, 0.)], holes=[(.2, 1.1, 1.05, 2.05)], seed=2, leaf=.17,
                              leaf_density=.62, n_attr=760, trunk=(.5, .9), up=.0, infl=.55, shape='palm', zh='青溪爬牆藤 QB02a 整面牆 A（繞窗）'),
     # B: a high narrow window in the middle; two old vines either side of it meet over the top
-    'QB02a_WallVine_B': dict(w=3., h=3., roots=[(-.95, 0.), (.85, 0.)], holes=[(-.3, .4, 1.5, 2.4)], seed=7, leaf=.19, zmin=.35,
-                             leaf_density=.88, n_attr=820, trunk=(.6, 1.1), up=.0, infl=.55, shape='palm', zh='青溪爬牆藤 QB02a 整面牆 B（高窗兩側）'),
+    'QB02a_WallVine_B': dict(ver='v002', twine=(3, 1.9, .62, 1.2), leaf_dark=1.8, rosette=(1, 2), open_from=.45, kill=.17, rscale=1.5, leaf_rs=1.,
+                             w=3., h=3., roots=[(-1.2, 0.), (-.05, 0.), (1.15, 0.)], edge=.12, splay=.9, holes=[(-.3, .4, 1.5, 2.4)], seed=7, leaf=.2, zmin=.35, fan=.75,
+                             leaf_density=.85, n_attr=1500, trunk=(1.1, 1.5), up=.04, infl=.65, flow=.5, shape='palm', zh='青溪爬牆藤 QB02a 整面牆 B（高窗兩側）'),
     # C: a blank wall, four roots of different age, the right half thinner
-    'QB02a_WallVine_C': dict(w=3., h=3., roots=[(-1.15, 0.), (-.4, 0.), (.3, 0.), (1.05, 0.)], seed=4, leaf=.19,
-                             leaf_density=.8, n_attr=820, trunk=(.35, .8), up=.03, infl=.5, flow=.3, zmin=.35, shape='palm', zh='青溪爬牆藤 QB02a 整面牆 C（無窗、四根）'),
+    'QB02a_WallVine_C': dict(ver='v002', twine=(3, 1.9, .62, 1.2), leaf_dark=1.8, rosette=(1, 2), open_from=.45, kill=.17, rscale=1.5, leaf_rs=1.,
+                             w=3., h=3., roots=[(-1.3, 0.), (-.45, 0.), (.35, 0.), (1.2, 0.)], edge=.12, splay=.9, seed=4, leaf=.2, zmin=.35, fan=.85,
+                             leaf_density=.8, n_attr=1500, trunk=(.6, 1.7), up=.04, infl=.65, flow=.25, shape='palm', zh='青溪爬牆藤 QB02a 整面牆 C（無窗、四根）'),
     # QB02b: an outside corner, each wall 1.5 x 2.8 m; the old vine climbs the corner edge and branches on to both walls
-    'QB02b_CornerVine_A': dict(fan=.7, corner=True, h=2.8, leaf=.17, n_attr=900, trunk=(.7, 1.2), up=.0, infl=.5, shape='palm', flow=.45,
-                               front=dict(w=1.5, roots=[(-.73, 0.), (-.69, 0.)], seed=21, leaf_density=.9), side=dict(w=1.5, roots=[(.73, 0.), (.69, 0.)], seed=22, leaf_density=.85), zmin=.4,
+    'QB02b_CornerVine_A': dict(ver='v002', twine=(3, 1.9, .62, 1.2), leaf_dark=1.8, rosette=(1, 2), open_from=.5, kill=.2, rscale=1.65, leaf_rs=1.3, fan=.85, corner=True, h=2.8, leaf=.21, n_attr=640, trunk=(2.4, 2.65), up=.07, infl=.6, shape='palm', flow=.45,
+                               front=dict(w=1.5, roots=[(-.73, 0.)], seed=21, leaf_density=.66), side=dict(w=1.5, roots=[(.73, 0.)], seed=22, leaf_density=.82), zmin=.75,
                                zh='青溪爬牆藤 QB02b 轉角 A（轉角一根老藤）'),
-    'QB02b_CornerVine_B': dict(fan=.65, corner=True, h=2.8, leaf=.17, n_attr=880, trunk=(.45, .9), up=.0, infl=.5, shape='palm', flow=.45,
-                               front=dict(w=1.5, roots=[(-.73, 0.), (-.69, 0.), (.4, 0.)], holes=[(-.25, .45, 1.15, 1.95)], seed=31, leaf_density=.92), zmin=.4,
-                               side=dict(w=1.5, roots=[(.73, 0.), (.69, 0.)], seed=32, leaf_density=.85, top=.8),
+    'QB02b_CornerVine_B': dict(ver='v002', twine=(3, 1.9, .62, 1.2), leaf_dark=1.8, rosette=(1, 2), open_from=.5, kill=.2, rscale=1.65, leaf_rs=1.3, fan=.85, corner=True, h=2.8, leaf=.21, n_attr=700,
+                               trunk=(2.3, 2.6), up=.07, infl=.6, shape='palm', flow=.45, zmin=.75,
+                               front=dict(w=1.5, roots=[(-.73, 0.), (.66, 0.)], holes=[(-.25, .45, 1.15, 1.95)], seed=31, leaf_density=.7),
+                               side=dict(w=1.5, roots=[(.73, 0.)], seed=32, leaf_density=.55, top=.8, n_attr=900),
                                zh='青溪爬牆藤 QB02b 轉角 B（正面有窗、側面較稀）'),
     # QB02c: under an eave or over a window, a run along the top that trails down (grown from the top edge, down=True); no bare foot
-    'QB02c_EaveVine_A': dict(w=2.5, h=.9, roots=[(-1.15, 0.), (.2, 0.)], seed=41, leaf=.15, leaf_density=.9, n_attr=700, up=.22, infl=.3,
-                             flow=.5, top=.3, hang=.35, down=True, floor=None, trails=14, band=.5, shape='palm', zh='青溪爬牆藤 QB02c 簷下 A（2.5 m 寬、垂 0.9 m）'),
-    'QB02c_EaveVine_B': dict(w=3., h=1., roots=[(-1.4, 0.), (-.3, 0.), (1.2, 0.)], holes=[(-.55, .55, 0., .32)], seed=43, leaf=.15, leaf_density=.95,
-                             n_attr=900, up=.22, infl=.3, flow=.5, top=.3, hang=.35, down=True, floor=None, trails=16, band=.46, shape='palm',
+    'QB02c_EaveVine_A': dict(ver='v002', even_trails=True, leaf_dark=1.8, rscale=1.45, rosette=(2, 3), w=2.5, h=.9, roots=[(-1.1, 0.), (-.25, 0.), (.6, 0.)], seed=41, leaf=.17, leaf_density=.9, n_attr=900, up=.22, infl=.3,
+                             flow=.5, top=.3, hang=.35, down=True, floor=None, trails=10, band=.36, shape='palm', zh='青溪爬牆藤 QB02c 簷下 A（2.5 m 寬、垂 0.9 m）'),
+    'QB02c_EaveVine_B': dict(ver='v002', even_trails=True, leaf_dark=1.8, rscale=1.45, rosette=(2, 3), w=3., h=1., roots=[(-1.3, 0.), (-.3, 0.), (.75, 0.)], holes=[(-.55, .55, 0., .32)], seed=43, leaf=.17, leaf_density=.95,
+                             n_attr=1000, up=.22, infl=.3, flow=.5, top=.3, hang=.35, down=True, floor=None, trails=12, band=.36, shape='palm',
                              zh='青溪爬牆藤 QB02c 簷下 B（窗上，3 m 寬、垂 1 m、窗頂留空）'),
-    'QB02c_EaveVine_C': dict(w=2., h=.65, roots=[(-.85, 0.), (.35, 0.)], seed=47, leaf=.14, leaf_density=1., n_attr=900, up=.18, infl=.3,
-                             flow=.55, top=.3, hang=.4, down=True, floor=None, trails=12, band=.62, rscale=1.25, shape='palm', zh='青溪爬牆藤 QB02c 簷下 C（2 m 寬、垂 0.65 m，短垂）'),
+    'QB02c_EaveVine_C': dict(ver='v002', even_trails=True, leaf_dark=1.8, rosette=(2, 3), w=2., h=.65, roots=[(-.72, 0.), (-.12, 0.), (.55, 0.)], seed=47, leaf=.15, leaf_density=1., n_attr=900, up=.18, infl=.3,
+                             flow=.55, top=.3, hang=.4, down=True, floor=None, trails=8, band=.5, rscale=1.6, shape='palm', zh='青溪爬牆藤 QB02c 簷下 C（2 m 寬、垂 0.65 m，短垂）'),
     # QB02d: a flowering vine, 2.5 x 2 m, heart-shaped leaves, clusters of pink-purple five-petal flowers and buds on the upper growth
-    'QB02d_FlowerVine_A': dict(fan=.5, w=2.5, h=2., roots=[(-.42, 0.), (-.38, 0.)], seed=51, leaf=.16, leaf_density=.75, n_attr=950, trunk=(.55, .95), zmin=.35, up=.02,
-                               infl=.5, flow=.45, shape='heart', flower=.85, zh='青溪爬牆藤 QB02d 開花 A（兩股老藤絞在一起，花團在上半）'),
-    'QB02d_FlowerVine_B': dict(fan=.48, w=2.5, h=2., roots=[(-.97, 0.), (-.93, 0.), (.93, 0.), (.97, 0.)], holes=[(-.4, .4, .62, 1.3)], seed=57, leaf=.16, leaf_density=.8, n_attr=1000,
-                               trunk=(.5, .8), zmin=.35, up=.02, infl=.5, flow=.45, shape='heart', flower=1., zh='青溪爬牆藤 QB02d 開花 B（繞窗，花較多）'),
+    'QB02d_FlowerVine_A': dict(ver='v002', petal_k=8, twine=(3, 1.9, .62, 1.2), leaf_dark=1.8, rosette=(1, 2), open_from=.45, kill=.17, rscale=1.6, leaf_rs=1.6, fcl=(.09, .125), fnum=(9, 13), fsep=.24,
+                               fan=.8, w=2.5, h=2., roots=[(-.12, 0.)], seed=51, leaf=.16, leaf_density=.75, n_attr=900, trunk=(1.55, 1.85), zmin=.5, up=.1,
+                               infl=.32, flow=.6, shape='heart', flower=1., zh='青溪爬牆藤 QB02d 開花 A（兩股老藤絞在一起，花團在上半）'),
+    'QB02d_FlowerVine_B': dict(ver='v002', petal_k=8, twine=(3, 1.9, .62, 1.2), leaf_dark=1.8, rosette=(1, 2), open_from=.45, kill=.17, rscale=1.75, leaf_rs=1.75, fcl=(.09, .125), fnum=(9, 13), fsep=.24,
+                               fan=.42, w=2.5, h=2., roots=[(-.95, 0.), (.95, 0.)], holes=[(-.4, .4, .62, 1.3)], seed=57, leaf=.16, leaf_density=.8, n_attr=1000,
+                               trunk=(1.45, 1.75), zmin=.45, up=.1, infl=.32, flow=.6, shape='heart', flower=1., zh='青溪爬牆藤 QB02d 開花 B（繞窗，花較多）'),
 }
 FLOOR = .22
 
@@ -139,7 +144,7 @@ def _grow(aid, v, P):
     return V.vine(aid, v['w'], v['h'], roots=v['roots'], holes=v.get('holes', ()), seed=v['seed'], leaf=v['leaf'], leaf_density=v['leaf_density'],
                   n_attr=v['n_attr'], materials=P, lite=True, leaf_floor=v.get('floor', FLOOR), trunk=v.get('trunk'), up=v.get('up', .06),
                   infl=v.get('infl', .36), shape=v.get('shape', V.LOBED), flow=v.get('flow', .62), hang=v.get('hang', 0.), down=v.get('down', False),
-                  flower=v.get('flower', 0.), top=v.get('top', 1.), zmin=v.get('zmin', .05), trails=v.get('trails', 0), band=v.get('band', 1.), rscale=v.get('rscale', 1.), fan=v.get('fan', 0.))
+                  flower=v.get('flower', 0.), top=v.get('top', 1.), zmin=v.get('zmin', .05), trails=v.get('trails', 0), band=v.get('band', 1.), rscale=v.get('rscale', 1.), fan=v.get('fan', 0.), open_from=v.get('open_from'), kill=v.get('kill', .05), rosette=v.get('rosette', (3, 5)), leaf_rs=v.get('leaf_rs', 1.), fcl=v.get('fcl', (.12, .16)), fnum=v.get('fnum', (8, 12)), fsep=v.get('fsep', .26), twine=v.get('twine'), petal_k=v.get('petal_k', 4), even_trails=v.get('even_trails', False), edge=v.get('edge', .4), leaf_dark=v.get('leaf_dark', 1.), splay=v.get('splay', 0.))
 
 
 def _xform(o, M):
@@ -388,7 +393,7 @@ def register(ASSETS):
             w, h = v['w'], v['h']
             geo = dict(limit=(w + .4, V.DEPTH, h + .3), box=((-w / 2 - .2, -V.DEPTH, 0.), (w / 2 + .2, 0., h + .3)), slot='A1_QingxiVillage_WallVine',
                        origin='bottom centre of the wall patch: x across the wall, the back on the wall plane y = 0, growth towards -Y; z = 0 at the root')
-        ASSETS[aid] = dict(common, kind='qbvine', ver='v001', zh=v['zh'], palette=palette, build=build, tex=2048, tex_atlas={'Main': 2048, 'Wood': 1024},
+        ASSETS[aid] = dict(common, kind='qbvine', ver=v.get('ver', 'v001'), zh=v['zh'], palette=palette, build=build, tex=2048, tex_atlas={'Main': 2048, 'Wood': 1024},
                            atlases={'Main': ['Main'], 'Wood': ['Wood']}, no_collision=True, clamp_max=.02, **geo,
                            ref='QB02', reference='docs/execution/2026-12-04/refs/QB02 (the work pack reference crops, K2 and K5) and the K4 concept (磨坊放大)',
                            note=NOTE, method='procedural growth (art/source/qingxi-mill-vines-b/qb02_vines.py: space colonisation on the wall plane, pipe-rule radii, '

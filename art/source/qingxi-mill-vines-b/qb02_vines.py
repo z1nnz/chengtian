@@ -85,7 +85,7 @@ def palm_leaf(lb, R, org, al, sd, upv, ln, fold=.3, cup=.12, droop=.2, tint=(1, 
 
 
 # ------------------------------------------------------------------ stems
-def grow(R, w, h, roots, holes=(), n_attr=1400, infl=.36, kill=.05, step=.035, clump=1.5, seed=0., edge=.4, top=1., up=.06, trunk=None, flow=.62, zmin=.05, band=1., fan=0.):
+def grow(R, w, h, roots, holes=(), n_attr=1400, infl=.36, kill=.05, step=.035, clump=1.5, seed=0., edge=.4, top=1., up=.06, trunk=None, flow=.62, zmin=.05, band=1., fan=0., open_from=None, splay=0.):
     """Space colonisation on the wall plane. Returns nodes [(x, z)] and parents. holes: [(x0, x1, z0, z1)] the stems keep out of."""
     def inhole(x, z, pad=0.):
         return any(x0 - pad < x < x1 + pad and z0 - pad < z < z1 + pad for x0, x1, z0, z1 in holes)
@@ -109,12 +109,15 @@ def grow(R, w, h, roots, holes=(), n_attr=1400, infl=.36, kill=.05, step=.035, c
     if trunk:                                                                         # cand-1: each root rises as one old trunk before it forks
         for k in range(len(roots)):
             th = R.uniform(*trunk); i = k; lean = R.uniform(-.5, .5); ph = R.uniform(0, 6.3)
+            lean += splay * roots[k][0] / (w / 2)                                         # v002b (QB02a): the outer trunks lean out, a fan over the wall
+            if open_from is not None and abs(roots[k][0]) > w / 2 - .06: lean = -math.copysign(abs(lean) + .2, roots[k][0])   # v002: a corner leader leans into the edge
             while N[i].y < th:
                 a = math.pi / 2 + lean * .5 + .35 * math.sin(N[i].y * 5. + ph)
                 q = N[i] + Vector((math.cos(a), math.sin(a))) * step
                 q.x = max(-w / 2 + .01, min(w / 2 - .01, q.x))                           # a trunk at the wall edge (QB02b corner) runs up the edge
                 if inhole(q.x, q.y, .05): break
-                shut.add(i); N.append(q); P.append(i); i = len(N) - 1
+                if open_from is None or N[i].y < open_from or R.random() > .17: shut.add(i)   # v002 (QB02b): above open_from the leader forks, about every 20 cm
+                N.append(q); P.append(i); i = len(N) - 1
         A = [a for a in A if not any(P[j] >= 0 and (a - N[j]).length < .12 for j in shut | set(range(len(roots))))]
     def open_nodes(): return [i for i in range(len(N)) if i not in shut]
     for it in range(400):
@@ -232,7 +235,7 @@ def _copy_uv(me):
 
 
 def vine(name, w=3., h=3., roots=None, holes=(), seed=1, n_attr=1400, leaf=.1, shape=LOBED, leaf_density=1., leaf_r=.012,
-         flower=0., top=1., hang=0., down=False, materials=None, lite=False, leaf_floor=None, trunk=None, up=.06, infl=.36, flow=.62, zmin=.05, trails=0, band=1., rscale=1., fan=0.):
+         flower=0., top=1., hang=0., down=False, materials=None, lite=False, leaf_floor=None, trunk=None, up=.06, infl=.36, flow=.62, zmin=.05, trails=0, band=1., rscale=1., fan=0., open_from=None, kill=.05, rosette=(3, 5), leaf_rs=1., fcl=(.12, .16), fnum=(8, 12), fsep=.26, twine=None, petal_k=4, even_trails=False, edge=.4, leaf_dark=1., splay=0.):
     """One vine. Returns its objects (stems with rootlets, leaves). hang > 0: the leaves hang more; down: grown from the top
     (roots given from the top edge, QB02c under an eave or over a window), the runs trail downwards.
     lite (the game export, build_qb02): fewer rings along the thin runs, one ring step less round, straight petioles, leaves of
@@ -242,9 +245,10 @@ def vine(name, w=3., h=3., roots=None, holes=(), seed=1, n_attr=1400, leaf=.1, s
     leaf_floor: no leaf reaches below this z (the bare old foot; the asset then sits on z = 0)."""
     R = random.Random(f'{name}{seed}')
     roots = roots or [(R.uniform(-w * .3, w * .3), 0.)]
-    N2, P = grow(R, w, h, roots, [(x0, x1, h - z1, h - z0) for x0, x1, z0, z1 in holes] if down else holes, n_attr, seed=seed * 3.1, top=top, trunk=trunk, up=up, infl=infl, flow=flow, zmin=zmin, band=band, fan=fan)
+    N2, P = grow(R, w, h, roots, [(x0, x1, h - z1, h - z0) for x0, x1, z0, z1 in holes] if down else holes, n_attr, seed=seed * 3.1, top=top, trunk=trunk, up=up, infl=infl, flow=flow, zmin=zmin, band=band, fan=fan, open_from=open_from, kill=kill, edge=edge, splay=splay)
     if down: N2 = [Vector((n.x, h - n.y)) for n in N2]
     rad, cnt = radii(N2, P, r_tip=.0022 * rscale)                             # rscale: a short vine (QB02c C) still has old wood
+    leaf_r *= leaf_rs                                                          # v002 (QB02b): thicker wood, the same young/old leaf split
     mats = materials or {}
     sm = mats.get('stem') or stem_mat(); lm = mats.get('leaf') or leaf_material()
     bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap')
@@ -259,6 +263,7 @@ def vine(name, w=3., h=3., roots=None, holes=(), seed=1, n_attr=1400, leaf=.1, s
         age = min(1., r / leaf_r)                                                   # 0 at the tips, 1 on old wood
         ln = leaf * R.uniform(.72, 1.2) * (.7 + .55 * age) * (R.uniform(.42, .65) if young else 1.)
         pl = R.uniform(.03, .065) * (.7 + .5 * age)
+        if not young: age = min(1., age * leaf_dark + (leaf_dark - 1.) * .12)           # v002b: a deeper green body (colour only, not size), the yellow-green kept to the tips
         pd = (side_w * sgn * R.uniform(.3, .8) + Vector((0, -1, 0)) * R.uniform(.6, 1.) + Vector((0, 0, R.uniform(-.4, .3)))).normalized()
         base = p + pd * pl; base.y = max(base.y, -DEPTH + .12)
         if leaf_floor is not None and base.z - ln * 1.25 < leaf_floor: return                    # the old foot stays bare
@@ -314,8 +319,9 @@ def vine(name, w=3., h=3., roots=None, holes=(), seed=1, n_attr=1400, leaf=.1, s
         young = 1. - min(1., max(sr) / .008)
         age_col += [young] * (len(bm.verts) - v0)
         if max(sr) > .01:                                                              # v004 (cand-1): an old trunk is two or three stems twined
-            idx = [k for k, r in enumerate(sr) if r > .009 and sp[k].z < 1.7]
-            for ph0 in ((0., 2.4) if max(sr) > .014 else (0.,)):
+            tw_n, tw_z, tw_r, tw_s = (tuple(twine) + (.85,))[:4] if twine else (0, 1.7, .42, .85)   # v002: twine = (strands, top z, radius factor[, spread])
+            idx = [k for k, r in enumerate(sr) if r > (.007 if twine else .009) and sp[k].z < tw_z]
+            for ph0 in ((0., 2.1, 4.2)[:tw_n] if twine else (0., 2.4) if max(sr) > (.014 if leaf_rs == 1. else .011) else (0.,)):
                 if len(idx) < 4: break
                 tp, tr = [], []; s_ = 0.
                 for n_, k in enumerate(idx):
@@ -324,7 +330,7 @@ def vine(name, w=3., h=3., roots=None, holes=(), seed=1, n_attr=1400, leaf=.1, s
                     tt = (sp[min(k + 1, len(sp) - 1)] - sp[max(k - 1, 0)]).normalized()
                     sx = tt.cross(Vector((0, -1, 0))); sx = sx.normalized() if sx.length > 1e-4 else Vector((1, 0, 0))
                     nm = sx.cross(tt); a_ = ph0 + s_ * 9.
-                    tp.append(q + (sx * math.cos(a_) + nm * math.sin(a_) * .8) * r * .85); tr.append(r * .42)
+                    tp.append(q + (sx * math.cos(a_) + nm * math.sin(a_) * .8) * r * tw_s); tr.append(r * tw_r)
                 for q, r_ in zip(tp, tr): q.y = min(q.y, -r_ - .0008)
                 v1 = len(bm.verts); tube(bm, uvl, tp, tr, 3 if lite else 4, tag=((L_VD, 0),)); age_col += [0.] * (len(bm.verts) - v1)
         # rootlets on the older stems, leaves along the younger growth
@@ -352,14 +358,19 @@ def vine(name, w=3., h=3., roots=None, holes=(), seed=1, n_attr=1400, leaf=.1, s
                 put_leaf(p, t, r)
         if sr[-1] < .004 and len(sp) > 3:                                              # cand-1: each run ends in a rosette of fresh leaves
             te = (sp[-1] - sp[-3]).normalized()
-            for k in range(R.randint(3, 5)):
+            for k in range(R.randint(*rosette)):
                 put_leaf(sp[-1] - te * (.012 * k), te, 0., young=True)
             if flower and sp[-1].z > h * .3 and R.random() < .55 * flower:          # QB02d (cand-2): a cluster at the end of a run
                 for _ in range(3): fsites.insert(0, (sp[-1].copy(), te.copy()))
-    for _ in range(trails):                                                   # QB02c (cand-2): long thin strands trailing from the top band
+    for t_k in range(trails):                                                 # QB02c (cand-2): long thin strands trailing from the top band
         lo_ = min(n.y for n in N2); tops = [n for n in N2 if n.y < lo_ + .12]           # from the lower edge of the band
         if not tops: break
-        n0 = R.choice(tops); x0 = n0.x; z = n0.y; L = R.uniform(.45, 1.) * (z - .04)
+        if even_trails:                                                       # v002: spread evenly along the band, not in clumps
+            tx = -w / 2 + (t_k + .5 + R.uniform(-.3, .3)) * w / trails
+            near = [n for n in N2 if abs(n.x - tx) < .12] or tops
+            n0 = min(near, key=lambda n: n.y)
+        else: n0 = R.choice(tops)
+        x0 = n0.x; z = n0.y; L = R.uniform(.7 if even_trails else .45, 1.) * (z - .04)
         stop = .03
         for hx0, hx1, hz0, hz1 in holes:
             if hx0 - .2 < x0 < hx1 + .2: stop = max(stop, hz1 + .16)            # no strand hangs over a window
@@ -400,14 +411,14 @@ def vine(name, w=3., h=3., roots=None, holes=(), seed=1, n_attr=1400, leaf=.1, s
         R.shuffle(fsites)
         for p, t in fsites:
             if p.z < h * .45 or R.random() > flower * (p.z / h) ** 2: continue           # cand-2: the clusters sit on the upper growth
-            if any((p - q).length < .26 for q in taken): continue
+            if any((p - q).length < fsep for q in taken): continue
             if any(x0 - .08 < p.x < x1 + .08 and z0 - .08 < p.z < z1 + .12 for x0, x1, z0, z1 in holes): continue
             taken.append(p); n_cl += 1; cid = 200000 + n_cl
             cn = Vector((R.uniform(-.3, .3), -1., R.uniform(-.1, .5))).normalized()
             cc = p + cn * R.uniform(.03, .07); cc.y = max(cc.y, -DEPTH + .05)
             a1 = cn.cross(Vector((0, 0, 1))).normalized(); a2 = a1.cross(cn).normalized()
-            cr = R.uniform(.12, .16)
-            for k in range(R.randint(8, 12)):
+            cr = R.uniform(*fcl)
+            for k in range(R.randint(*fnum)):
                 rr_, aa = cr * math.sqrt(R.random()), R.uniform(0, 6.283)
                 off = a1 * math.cos(aa) * rr_ + a2 * math.sin(aa) * rr_ * .8
                 c = cc + off + cn * (.035 * (1 - (rr_ / cr) ** 2))
@@ -423,21 +434,25 @@ def vine(name, w=3., h=3., roots=None, holes=(), seed=1, n_attr=1400, leaf=.1, s
                 else:                                                  # an open flower: five rounded petals round a pale yellow eye
                     fr = R.uniform(.045, .058); ph = R.uniform(0, 1.26)
                     eye = (1., .78 * g, .2 * g); thr = (.38 * g, .04 * g, .24 * g); pet = (.5 * g, .06 * g, .3 * g); tip = (.66 * g, .16 * g, .44 * g)   # cand-2: a clear pink-purple
+                    if petal_k == 8: thr = (.46 * g, .03 * g, .27 * g); pet = (.56 * g, .05 * g, .34 * g); tip = (.72 * g, .15 * g, .5 * g)   # v002: deep throat, the yellow only in the eye
                     def fv(a_, r_, col, u_):
                         q = c + (s1 * math.cos(a_) + s2 * math.sin(a_)) * r_ * fr + nn * (r_ * .28 - .12 * r_ * r_) * fr
                         fb.V.append(tuple(q)); fb.UV.append((r_, u_)); fb.C.append((*col, 1))
                     fb.V.append(tuple(c + nn * fr * .1)); fb.UV.append((0., .5)); fb.C.append((*eye, 1))
-                    for j in range(5): fv(ph + (j + .5) * 1.2566, .2, thr, j / 5)          # the throat ring, between the petals
-                    for j in range(5):                                                      # each petal: the notch, two shoulders, the rounded tip
+                    for j in range(5): fv(ph + (j + .5) * 1.2566, .2 if petal_k == 4 else .34, thr, j / 5)   # the throat ring, between the petals
+                    OUT = (((-.63, .62, pet), (-.36, .96, tip), (0., 1.04, tip), (.36, .96, tip)) if petal_k == 4 else          # rounded petals, a shallow notch
+                           ((-.63, .6, pet), (-.52, .8, pet), (-.38, .94, tip), (-.2, 1.02, tip), (0., 1.05, tip), (.2, 1.02, tip), (.38, .94, tip), (.52, .8, pet)))
+                    K = len(OUT)
+                    for j in range(5):                                                      # each petal: the notch, the shoulders, the rounded tip
                         a0 = ph + j * 1.2566
-                        for da, r_, col in ((-.63, .62, pet), (-.36, .96, tip), (0., 1.04, tip), (.36, .96, tip)):   # rounded petals, a shallow notch
+                        for da, r_, col in OUT:
                             fv(a0 + da, r_, col, (j + .5 + da / 1.2566) / 5)
-                    I = lambda j: b0 + 1 + j % 5; O = lambda k: b0 + 6 + k % 20
+                    I = lambda j: b0 + 1 + j % 5; O = lambda k: b0 + 6 + k % (5 * K)
                     for j in range(5): fb.F.append((b0, I(j - 1), I(j)))
-                    for j in range(5):                                                      # notch k = 4j sits between throat j-1 and j
-                        fb.F.append((I(j - 1), O(4 * j), O(4 * j + 1))); fb.F.append((I(j - 1), O(4 * j + 1), I(j)))
-                        fb.F.append((I(j), O(4 * j + 1), O(4 * j + 2))); fb.F.append((I(j), O(4 * j + 2), O(4 * j + 3))); fb.F.append((I(j), O(4 * j + 3), O(4 * j + 4)))
-                    nf, nvx = 30, 26; n_fl += 1
+                    for j in range(5):                                                      # notch k = Kj sits between throat j-1 and j
+                        fb.F.append((I(j - 1), O(K * j), O(K * j + 1))); fb.F.append((I(j - 1), O(K * j + 1), I(j)))
+                        for m in range(1, K): fb.F.append((I(j), O(K * j + m), O(K * j + m + 1)))
+                    nf, nvx = 5 + 5 * (K + 1), 6 + 5 * K; n_fl += 1
                 f_lid += [cid] * nf; f_base += [tuple(cc)] * nvx
         if fb.F:
             fb.V = [(x, min(-.0015, max(-DEPTH, y)), z) for x, y, z in fb.V]
