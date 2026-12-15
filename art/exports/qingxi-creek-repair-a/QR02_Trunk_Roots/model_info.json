@@ -1,29 +1,25 @@
 {
-  "name_zh": "倒木 大（5 m，帶大根團，樹皮剝落、灰白漂流木）",
+  "name_zh": "倒木 大（5 m，帶糾結的大根團、夾泥土和石頭；泡過水的深灰褐樹皮，下半部濕黑，長苔）",
   "package": "docs/execution/2026-12-07/A-150h-creek-repair-states.md",
   "slot": "A1_QingxiCreek_Deadwood",
   "state": "broken (dry creek stage)",
   "size_m": {
-    "x": 7.35,
-    "y": 3.34,
-    "z": 2.68
+    "x": 6.45,
+    "y": 2.27,
+    "z": 1.86
   },
   "texture_resolution_px": {
-    "QR02_Trunk_Roots_Albedo.png": [
+    "QR02_Trunk_Roots_Wood_*.png": [
       2048,
       2048
     ],
-    "QR02_Trunk_Roots_Normal.png": [
-      2048,
-      2048
+    "QR02_Trunk_Roots_Soil_*.png": [
+      1024,
+      1024
     ],
-    "QR02_Trunk_Roots_ORM.png": [
-      2048,
-      2048
-    ],
-    "QR02_Trunk_Roots_MaskURP.png": [
-      2048,
-      2048
+    "QR02_Trunk_Roots_Stone_*.png": [
+      512,
+      512
     ]
   },
   "detail_texture": "../_shared/QS_LeafAtlas.png (Detail_Straw: dry grass caught in forks + leaves under the log)",
@@ -33,22 +29,22 @@
   "origin": "bottom centre at ground z=0; front -Y (Blender) / -Z (FBX)",
   "budget_per_lod": {
     "LOD0": {
-      "triangles": 12956,
-      "materials": 1
+      "triangles": 28664,
+      "materials": 3
     },
     "LOD1": {
-      "triangles": 6478,
-      "materials": 1
+      "triangles": 14332,
+      "materials": 3
     },
     "LOD2": {
-      "triangles": 1942,
-      "materials": 1
+      "triangles": 4294,
+      "materials": 3
     }
   },
   "detailObjects": [
     "QR02_Trunk_Roots_Detail_Straw"
   ],
-  "detail_triangles": 15456,
+  "detail_triangles": 13268,
   "collision": {
     "objects": [
       "QR02_Trunk_Roots_Collision"
