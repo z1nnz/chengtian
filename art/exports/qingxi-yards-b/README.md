@@ -3,7 +3,7 @@
 | 誰做的 | B（joshsu54） |
 | 工作包 | docs/execution/2026-12-15/B-150h-josh.md（規格照 docs/execution/2026-12-07/B-150h-yard-life.md；共同標準 2026-12-07、2026-12-04） |
 | ID | QY01a（本批第一件樣品）、QY01b（豬圈第二款）；QY02–QY04 待做 |
-| 分支／PR | art/b-1207-qy-animal-pens ／ #184（draft） |
+| 分支／PR | art/b-1207-qy-animal-pens ／ QY01a：#184（已合併）；QY01b：#190（draft） |
 | 版本 | v001 |
 | 狀態 | Exported ／ Imported：未驗（只做 Blender FBX 回匯檢查；Unity 檢查腳本已寫好，本機 Unity 授權失效沒跑成）／ Visually Verified（Blender 驗收渲染、烘完特寫、十個方位、三級 LOD、放進 H11 後院的玩家視角）／ In-game Verified：未驗 |
 | 素材來源 | 原創，程序建模；參考圖是自己用 Codex image_gen 出的（`art/references/QY01a/`）；材質照 `docs/standards/material-kit` 的 ct_mats，沒有外部掃描素材 |
