@@ -72,3 +72,12 @@
 
 `zones/shrink.py` 先把貼圖縮成快取，再算圖就不會吃光記憶體。
 目前村子版本 `A1_village_l50.blend`（3.3 GB，超過 LFS 單檔上限，不放進 repo）。前後對照在 `preview/*_1218.jpg`。
+
+## 第六批（12/18，分支 `art/core-1218-a1-weir`）
+
+| 開關 | 腳本 | 內容 |
+|---|---|---|
+| `weir2` | `zones/weir2.py` | 石堰：溪面在壩前後分兩個高度，壩頂壓到水面，整排落水和白沫，石頭變深、長苔，兩岸加大石頭，水閘換粗木 |
+| `open3` | `zones/open3.py` | 溪水、落水、溪石套上遠處霧氣（高空圖原本有一塊黑）；隱藏 15 叢擋住房子的竹子（名單由 `zones/open3_calc.py` 算出） |
+
+目前村子版本 `A1_village_l53.blend`。前後對照 `preview/weir_before_after_1218.jpg`。

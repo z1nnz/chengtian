@@ -531,7 +531,7 @@
 | `art/source/a1-yard-props-c` | C、核心組 | [#157](https://github.com/z1nnz/chengtian/pull/157) YP01、YP04–YP07、YP17、WT01：A1 院子小物 57 件（11 | #161、#163 |
 | `art/source/c2-home-interior-v1` | 核心組 | [#110](https://github.com/z1nnz/chengtian/pull/110) 【核心組】11/08 C2：借住處後門與室內配置對位（Codex） | — |
 | `art/source/codex-a1-v1` | 核心組 | [#187](https://github.com/z1nnz/chengtian/pull/187) 【核心組】12/17 ST01–ST13、ZN01–ZN19：青溪村核心模型母稿 | #188 |
-| `art/source/core-a1-v1` | 核心組 | [#187](https://github.com/z1nnz/chengtian/pull/187) 【核心組】12/17 ST01–ST13、ZN01–ZN19：青溪村核心模型母稿 | #188、#189、#191 |
+| `art/source/core-a1-v1` | 核心組 | [#187](https://github.com/z1nnz/chengtian/pull/187) 【核心組】12/17 ST01–ST13、ZN01–ZN19：青溪村核心模型母稿 | #188、#189、#191、#192 |
 | `art/source/core-d2-v1` | 核心組 | [#118](https://github.com/z1nnz/chengtian/pull/118) 【核心組】11/14 AL01：D2 樹根下祭壇台石 | — |
 | `art/source/creek-repair-b` | B | [#70](https://github.com/z1nnz/chengtian/pull/70) B：工地和三種修法模型 CR03–CR09（外加 CR14、CR15、F01_F | #72、#73 |
 | `art/source/creekside-life-c` | C | [#88](https://github.com/z1nnz/chengtian/pull/88) 【C】11/07 WL01–WL05：西溪洗衣小物五件 | #93 |
