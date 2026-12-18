@@ -1,0 +1,102 @@
+{
+  "asset": "QY01b_PigPen",
+  "version": "v001",
+  "fbx_reimport": {
+    "lod0_present": {
+      "pass": true,
+      "value": [
+        "QY01b_PigPen_LOD0",
+        "QY01b_PigPen_LOD1",
+        "QY01b_PigPen_LOD2",
+        "Socket_Gate",
+        "Socket_Pail",
+        "Socket_TroughFill",
+        "UCX_QY01b_PigPen_00",
+        "UCX_QY01b_PigPen_01",
+        "UCX_QY01b_PigPen_02",
+        "UCX_QY01b_PigPen_03",
+        "UCX_QY01b_PigPen_04",
+        "UCX_QY01b_PigPen_05"
+      ]
+    },
+    "size_m": {
+      "pass": true,
+      "value": [
+        3.09,
+        2.532,
+        2.229
+      ]
+    },
+    "origin_bottom_centre": {
+      "pass": true,
+      "value": {
+        "min_z": -0.044,
+        "centre_xy": [
+          0.07,
+          -0.185
+        ]
+      }
+    },
+    "lod_chain": {
+      "pass": true,
+      "value": {
+        "LOD0": 89802,
+        "LOD1": 44900,
+        "LOD2": 17953
+      }
+    },
+    "materials": {
+      "pass": true,
+      "value": [
+        "QY01b_PigPen_Fence_Mat.001",
+        "QY01b_PigPen_Ground_Mat.001",
+        "QY01b_PigPen_GatePail_Mat.001",
+        "QY01b_PigPen_RoofWood_Mat.001",
+        "QY01b_PigPen_Tiles_Mat.001"
+      ]
+    },
+    "textures_found": {
+      "pass": true,
+      "value": [
+        "QY01b_PigPen_Fence_Albedo.png",
+        "QY01b_PigPen_Fence_Normal.png",
+        "QY01b_PigPen_GatePail_Albedo.png",
+        "QY01b_PigPen_GatePail_Normal.png",
+        "QY01b_PigPen_Ground_Albedo.png",
+        "QY01b_PigPen_Ground_Normal.png",
+        "QY01b_PigPen_RoofWood_Albedo.png",
+        "QY01b_PigPen_RoofWood_Normal.png",
+        "QY01b_PigPen_Tiles_Albedo.png",
+        "QY01b_PigPen_Tiles_Normal.png"
+      ]
+    },
+    "fbx_relative_texture_paths": {
+      "pass": true,
+      "value": [
+        "Textures\\QY01b_PigPen_Fence_Albedo.png",
+        "Textures\\QY01b_PigPen_Fence_Normal.png",
+        "Textures\\QY01b_PigPen_GatePail_Albedo.png",
+        "Textures\\QY01b_PigPen_GatePail_Normal.png",
+        "Textures\\QY01b_PigPen_Ground_Albedo.png",
+        "Textures\\QY01b_PigPen_Ground_Normal.png",
+        "Textures\\QY01b_PigPen_RoofWood_Albedo.png",
+        "Textures\\QY01b_PigPen_RoofWood_Normal.png",
+        "Textures\\QY01b_PigPen_Tiles_Albedo.png",
+        "Textures\\QY01b_PigPen_Tiles_Normal.png"
+      ]
+    },
+    "collision_present": {
+      "pass": true,
+      "value": [
+        "UCX_QY01b_PigPen_00",
+        "UCX_QY01b_PigPen_01",
+        "UCX_QY01b_PigPen_02",
+        "UCX_QY01b_PigPen_03",
+        "UCX_QY01b_PigPen_04",
+        "UCX_QY01b_PigPen_05",
+        "UCX_QY01b_PigPen_06"
+      ]
+    }
+  },
+  "all_pass": true
+}

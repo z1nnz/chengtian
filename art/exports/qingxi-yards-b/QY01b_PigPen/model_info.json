@@ -1,0 +1,168 @@
+{
+  "name_zh": "青溪村豬圈 QY01b（木柵＋瓦頂）",
+  "work_pack": "docs/execution/2026-12-15/B-150h-josh.md（規格：docs/execution/2026-12-07/B-150h-yard-life.md QY01）",
+  "placement": "Z2 後院 H11／H13（擺放由核心組做）",
+  "note": "平面 2.5 × 2 m。四面木柵：一層低花崗岩石腳（約 0.22 m），上面一排鋸開的扁方板（厚 2.4–3.2 cm、寬 10–16 cm、留縫、面微翹，頂端有斜切／削尖／斷口參差三種），外面兩道扁木條橫木、每片板一顆鐵釘；柵頂約 1.0 m。正面中間一扇關著的木柵門（五塊直板、兩道橫檔、一道斜撐、兩片鐵板鉸鏈、一根木門閂插進右門柱）。後面約六成搭一片單坡小青瓦頂：前柱頂 1.42 m、後柱頂 1.90 m，兩道樑、七根椽、一層望板、兩側封簷板；瓦是拱面朝上的板瓦，一列一列直直往上疊、每片壓住下一片的上半段（照使用者給的板瓦照片），中灰素燒色，後緣一道泥灰壓一排橫放的筒瓦。裡面被踩爛的泥地，瓦頂下鋪乾草，前半散落稻草；左邊柵欄內一條短石槽（0.78 × 0.34 × 0.27 m，槽口磨亮，剩一點餿水）；右前角柵欄外插一根木樁，掛一個木提桶。沒有動物。和 QY01a 不同：牆（木柵 vs 亂石牆）、頂（青瓦 vs 茅草）、新舊（暖黃褐、用了幾年、下段大片水漬 vs 發黑的老木）、門（關著、門閂 vs 半開、麻繩）。",
+  "reference": "art/references/QY01b/（Codex image_gen 出的情境圖 4 張、三視圖 4 張；選用與理由見 prompt.txt）",
+  "method": "程序建模（art/source/qingxi-yards-b/qy01b.py＋qy_common.py），材質照 docs/standards/material-kit 的 ct_mats 做法；瓦的顏色照使用者給的板瓦照片（中灰素燒），烘成五套 2048 貼圖（柵欄、門與提桶、瓦與乾草窩、瓦下木料、地面與石腳）；地上的細稻草不另外烘，UV 指到乾草窩",
+  "double_sided": "稻草材質要雙面（Unity：Render Face = Both）",
+  "textures": {
+    "files": {
+      "QY01b_PigPen_Fence_Albedo.png": [
+        4096,
+        4096
+      ],
+      "QY01b_PigPen_Fence_Normal.png": [
+        4096,
+        4096
+      ],
+      "QY01b_PigPen_Fence_ORM.png": [
+        4096,
+        4096
+      ],
+      "QY01b_PigPen_Fence_MaskURP.png": [
+        4096,
+        4096
+      ],
+      "QY01b_PigPen_GatePail_Albedo.png": [
+        2048,
+        2048
+      ],
+      "QY01b_PigPen_GatePail_Normal.png": [
+        2048,
+        2048
+      ],
+      "QY01b_PigPen_GatePail_ORM.png": [
+        2048,
+        2048
+      ],
+      "QY01b_PigPen_GatePail_MaskURP.png": [
+        2048,
+        2048
+      ],
+      "QY01b_PigPen_Tiles_Albedo.png": [
+        2048,
+        2048
+      ],
+      "QY01b_PigPen_Tiles_Normal.png": [
+        2048,
+        2048
+      ],
+      "QY01b_PigPen_Tiles_ORM.png": [
+        2048,
+        2048
+      ],
+      "QY01b_PigPen_Tiles_MaskURP.png": [
+        2048,
+        2048
+      ],
+      "QY01b_PigPen_RoofWood_Albedo.png": [
+        2048,
+        2048
+      ],
+      "QY01b_PigPen_RoofWood_Normal.png": [
+        2048,
+        2048
+      ],
+      "QY01b_PigPen_RoofWood_ORM.png": [
+        2048,
+        2048
+      ],
+      "QY01b_PigPen_RoofWood_MaskURP.png": [
+        2048,
+        2048
+      ],
+      "QY01b_PigPen_Ground_Albedo.png": [
+        2048,
+        2048
+      ],
+      "QY01b_PigPen_Ground_Normal.png": [
+        2048,
+        2048
+      ],
+      "QY01b_PigPen_Ground_ORM.png": [
+        2048,
+        2048
+      ],
+      "QY01b_PigPen_Ground_MaskURP.png": [
+        2048,
+        2048
+      ]
+    },
+    "channels": "Albedo sRGB；Normal OpenGL（Unity 選 Normal map）；ORM = R AO、G 粗糙度、B 金屬；MaskURP = R 金屬、G AO、A 光滑度（URP Lit 的 Metallic/Smoothness 用）",
+    "folder": "Textures/（FBX 用相對路徑）"
+  },
+  "objects_and_materials": {
+    "objects_per_lod": 1,
+    "materials_per_lod": 5,
+    "material_names": [
+      "QY01b_PigPen_Fence_Mat",
+      "QY01b_PigPen_Ground_Mat",
+      "QY01b_PigPen_GatePail_Mat",
+      "QY01b_PigPen_RoofWood_Mat",
+      "QY01b_PigPen_Tiles_Mat"
+    ]
+  },
+  "asset": "QY01b_PigPen",
+  "version": "v001",
+  "author": "joshsu54",
+  "unit": "1 Blender unit = 1 m",
+  "origin": "bottom centre, z = 0 on the ground; front faces -Y (Blender) / -Z (FBX)",
+  "bounds_m": {
+    "min": [
+      -1.475,
+      -1.451,
+      -0.044
+    ],
+    "max": [
+      1.615,
+      1.081,
+      2.184
+    ],
+    "size": [
+      3.09,
+      2.532,
+      2.229
+    ]
+  },
+  "budget_per_lod": {
+    "LOD0": {
+      "triangles": 89802,
+      "materials": 5,
+      "objects": 1
+    },
+    "LOD1": {
+      "triangles": 44900,
+      "materials": 5,
+      "objects": 1
+    },
+    "LOD2": {
+      "triangles": 17960,
+      "materials": 5,
+      "objects": 1
+    }
+  },
+  "collision": {
+    "objects": [
+      "UCX_QY01b_PigPen_00",
+      "UCX_QY01b_PigPen_01",
+      "UCX_QY01b_PigPen_02",
+      "UCX_QY01b_PigPen_03",
+      "UCX_QY01b_PigPen_04",
+      "UCX_QY01b_PigPen_05",
+      "UCX_QY01b_PigPen_06"
+    ],
+    "type": "box colliders (Unity BoxCollider / MeshCollider convex)",
+    "triangles": 84
+  },
+  "sockets": [
+    "Socket_Gate",
+    "Socket_TroughFill",
+    "Socket_Pail"
+  ],
+  "files": {
+    "fbx": "QY01b_PigPen_v001.fbx",
+    "glb": "QY01b_PigPen_v001.glb",
+    "blend": "QY01b_PigPen_v001.blend"
+  }
+}

@@ -1,5 +1,5 @@
-# 放進場景看一次：H11 民居（village-houses-b，GLB）＋屋後的豬圈 QY01a（GLB 的 LOD0），從玩家高度和遠處各拍。
-#   blender -b -P art/source/qingxi-yards-b/scene_check.py -- out=<資料夾> [gap=0.6]
+# 放進場景看一次：H11 民居（village-houses-b，GLB）＋屋後的豬圈（GLB 的 LOD0，sid= 選哪一款，預設 QY01a），從玩家高度和遠處各拍。
+#   blender -b -P art/source/qingxi-yards-b/scene_check.py -- out=<資料夾> [sid=QY01b] [gap=0.6]
 # 只是看在村子裡會不會太乾淨、太亮、比例對不對；位置是示意（真正擺放由核心組做），不寫回任何匯出檔。
 import bpy, os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -20,7 +20,8 @@ house = imp(os.path.join(EX, 'village-houses-b', 'H11_Lane4', 'H11_Lane4_v002.gl
 for o in house:                                                                   # 只留最細的一級、不要碰撞
     if any(k in o.name for k in ('LOD1', 'LOD2', 'Collision', 'UCX_')) and o.type == 'MESH': o.hide_render = True
 hlo, hhi = Q.bounds([o for o in house if o.type == 'MESH' and not o.hide_render])
-pen = imp(os.path.join(EX, 'qingxi-yards-b', 'QY01a_PigPen', 'QY01a_PigPen_v001.glb'))
+SID = Q.arg('sid', 'QY01a')
+pen = imp(os.path.join(EX, 'qingxi-yards-b', f'{SID}_PigPen', f'{SID}_PigPen_v001.glb'))
 for o in pen:
     if o.type == 'MESH' and not o.name.endswith('LOD0'): o.hide_render = True
 roots = [o for o in pen if o.parent is None]
@@ -36,5 +37,5 @@ shots = [('player', (px + 3.2, py + 4.6, 1.65), (px, py, .7), 30),
          ('player_left', (px - 4.2, py + 3.8, 1.65), (px, py - .4, .9), 30),
          ('far', (px + 14, py + 16, 5.5), ((hlo.x + hhi.x) / 2, (hlo.y + hhi.y) / 2 + 1.5, 1.5), 35)]
 for nm, loc, tg, ln in shots:
-    Q.shoot(os.path.join(out, f'QY01a_scene_{nm}.png'), loc, tg, ln)
+    Q.shoot(os.path.join(out, f'{SID}_scene_{nm}.png'), loc, tg, ln)
 print('SCENE DONE')

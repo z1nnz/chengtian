@@ -304,7 +304,7 @@ def bucket_marks(m, centre, hoops, water_z):
     L.new(K.mth(N, L, 'SUBTRACT', base_r, K.mth(N, L, 'MULTIPLY', wet, .45)), rgh)
 
 
-def stave_weather(m, centre, foot=.13):
+def stave_weather(m, centre, foot=.13, rim=(.33, .4)):
     """舊木桶的桶板（接在 grain_wood 後面、bucket_marks 前面）：
     - 纖維起毛：沿木紋拉很長的細溝，早材被水泡爛凹下去、晚材凸起（法線疊在原本的木紋凹凸上）；溝裡卡黑垢，凸起的纖維被摸得較淺。
     - 整片不均勻：往下流的水漬、手常抓的桶口一圈較淺、桶腳濺泥；稜邊靠幾何倒角受光。不用曲率（Pointiness）做磨白或積黑：桶板面數少，曲率在平面上亂跳，會變成一塊塊斑。
@@ -321,7 +321,7 @@ def stave_weather(m, centre, foot=.13):
     c = K.mix(N, L, K.mth(N, L, 'MULTIPLY', grv, .7), c, (.02, .016, .011))
     blot = K.mask(N, L, K.nz(N, L, 1, 5, .65, (9, 9, 2.2), pos), .48, .72)         # 水漬：順著桶板往下流的長條，不是一塊塊斑
     c = K.mix(N, L, K.mth(N, L, 'MULTIPLY', blot, .3), c, (.03, .024, .016))
-    rim = K.mth(N, L, 'MULTIPLY', K.mask(N, L, wz, .33, .4), K.mask(N, L, K.nz(N, L, 18, 4, .6, None, pos), .35, .6))   # 桶口一圈被手摸淺
+    rim = K.mth(N, L, 'MULTIPLY', K.mask(N, L, wz, *rim), K.mask(N, L, K.nz(N, L, 18, 4, .6, None, pos), .35, .6))   # 桶口一圈被手摸淺
     c = K.mix(N, L, K.mth(N, L, 'MULTIPLY', rim, .35), c, (.15, .13, .105))
     edge = K.mth(N, L, 'ADD', wz, K.mth(N, L, 'MULTIPLY', K.nz(N, L, 9, 4, .6, None, pos), .05))
     mud = K.mth(N, L, 'MULTIPLY', K.mth(N, L, 'SUBTRACT', 1, K.mask(N, L, edge, foot * .5, foot)), outside)
@@ -334,9 +334,127 @@ def stave_weather(m, centre, foot=.13):
     if 'Specular IOR Level' in B.inputs: B.inputs['Specular IOR Level'].default_value = .3
 
 
-def wood(name, axis, cols=K.WOOD_GREY, crack=1.2, damp=.0, moss=.0):
+def board_weather(m, axis='Z', grey=.55, crack=1., warm=False, stain=0.):
+    """露天多年的木柵板、橫桿（接在 grain_wood 後面）：照鄉下舊木柵——
+    - 曬成銀灰：一片板上灰褐和原本的暖褐交雜，沿木紋一條條褪（不是整片均勻變灰）；被橫桿、板縫遮住的地方保留褐色。
+    - 順紋起毛：早材被雨蝕凹下、晚材凸起，凹溝裡是黑的、凸起的纖維是淺灰（顏色跟著凹凸走，近看才有木頭的手感）。
+    - 幾條長的乾裂深縫，端頭附近較多。
+    - 雨水從上往下流的深色長條（世界座標），霧面粗糙度、幾乎不反光。"""
+    N, L, B, c = _bc_src(m)
+    tc = N.new('ShaderNodeTexCoord').outputs['Object']
+    pos = N.new('ShaderNodeNewGeometry').outputs['Position']
+    oi = N.new('ShaderNodeObjectInfo').outputs['Random']
+    off = N.new('ShaderNodeCombineXYZ')
+    for k_, f in zip('XYZ', (7.1, 3.3, 11.9)): L.new(K.mth(N, L, 'MULTIPLY', oi, f), off.inputs[k_])
+    p = _vm(N, L, 'ADD', tc, off.outputs[0])
+    i = 'XYZ'.index(axis)
+    def st(al, ac):
+        v = [ac] * 3; v[i] = al; return tuple(v)
+    fib = K.nz(N, L, 1, 3, .55, st(8, 150), p)                                    # 起毛的纖維
+    rib = K.nz(N, L, 1, 2, .5, st(5, 75), p)                                      # 粗一點的雨蝕溝
+    ridge = K.mth(N, L, 'ADD', K.mth(N, L, 'MULTIPLY', fib, .55), K.mth(N, L, 'MULTIPLY', rib, .45))
+    sil = K.mth(N, L, 'MULTIPLY', K.mask(N, L, K.nz(N, L, 1, 4, .6, st(1.1, 9), p), .3, .62), grey)    # 褪灰的範圍：沿木紋一條條
+    gcol = K.ramp(N, L, ridge, [(.32, (.05, .036, .022)), (.5, (.15, .12, .085)), (.68, (.26, .225, .17))]) if warm else \
+        K.ramp(N, L, ridge, [(.32, (.028, .025, .021)), (.5, (.075, .07, .062)), (.68, (.135, .128, .114))])
+    c = K.mix(N, L, sil, c, gcol)
+    c = K.mix(N, L, 1, c, K.ramp(N, L, ridge, [(.3, (.62, .6, .58)), (.5, (1, 1, 1)), (.7, (1.18, 1.15, 1.1))]), 'MULTIPLY')   # 沒褪灰的地方也跟著纖維深淺
+    ck = K.nz(N, L, 1, 2, .5, st(1.8, 48), p)
+    line = K.mth(N, L, 'SUBTRACT', 1, K.mask(N, L, K.mth(N, L, 'ABSOLUTE', K.mth(N, L, 'SUBTRACT', ck, .5)), .0, .018))
+    crk = K.mth(N, L, 'MULTIPLY', K.mth(N, L, 'MULTIPLY', line, K.mask(N, L, K.nz(N, L, 1, 3, .5, st(1.2, 4), p), .5, .6)), crack, clamp=True)
+    c = K.mix(N, L, crk, c, (.008, .006, .005))
+    rain = K.mask(N, L, K.nz(N, L, 1, 4, .6, (34, 34, 1.6), pos), .55, .72)        # 往下流的雨痕
+    c = K.mix(N, L, K.mth(N, L, 'MULTIPLY', rain, .45), c, (.03, .027, .022))
+    if stain:                                                                    # 大片黑褐水漬：板子中下段一塊塊、邊緣不齊（雨水和豬拱的泥）
+        wz_ = world_z(N, L)
+        low = K.mth(N, L, 'SUBTRACT', 1, K.mask(N, L, K.mth(N, L, 'ADD', wz_, K.mth(N, L, 'MULTIPLY', K.nz(N, L, 3, 4, .6, None, pos), .35)), .55, .85))
+        blot = K.mask(N, L, K.nz(N, L, 1, 5, .62, (7, 7, 2.5), pos), .44, .56)
+        sm = K.mth(N, L, 'MULTIPLY', K.mth(N, L, 'MULTIPLY', blot, low), stain, clamp=True)
+        c = K.mix(N, L, sm, c, K.ramp(N, L, K.nz(N, L, 30, 3, .6, None, pos), [(.35, (.018, .012, .007)), (.65, (.045, .03, .016))]))
+    c = K.mix(N, L, 1, c, K.ramp(N, L, K.nz(N, L, 60, 2, .5, None, p), [(.3, (.93, .93, .93)), (.7, (1.06, 1.06, 1.05))]), 'MULTIPLY')
+    L.new(c, B.inputs['Base Color'])
+    nl = B.inputs['Normal'].links[0].from_socket if B.inputs['Normal'].links else None
+    h = K.mth(N, L, 'SUBTRACT', K.mth(N, L, 'MULTIPLY', ridge, 1.1), K.mth(N, L, 'MULTIPLY', crk, 1.6))
+    L.new(K.bump(N, L, h, .9, .004, nl), B.inputs['Normal'])
+    L.new(K.mth(N, L, 'ADD', .84, K.mth(N, L, 'ADD', K.mth(N, L, 'MULTIPLY', sil, .08), K.mth(N, L, 'MULTIPLY', K.mth(N, L, 'SUBTRACT', 1, ridge), .08))), B.inputs['Roughness'])
+    if 'Specular IOR Level' in B.inputs: B.inputs['Specular IOR Level'].default_value = .28
+
+
+TILE_TONES = ((.06, .064, .068), (.077, .081, .085), (.095, .098, .101), (.125, .126, .126))   # 素燒青瓦的中灰（參考使用者給的板瓦照片）   # 小青瓦：還原燒的冷灰黑，每片差一點
+TILE_BLEACH = (.2, .198, .19)          # 雨淋日曬、表皮褪掉的淺灰
+TILE_BODY = (.23, .215, .19)             # 表皮剝落、缺角露出來的胎土（偏暖淺灰）
+TILE_DUST = (.085, .07, .05)              # 溝裡積的泥灰
+TILE_LICHEN = ((.17, .168, .15), (.23, .225, .2))
+TILE_OCHRE = (.30, .21, .07)              # 黃色殼狀地衣，少
+TILE_MOSS = ((.016, .022, .007), (.04, .05, .013), (.08, .085, .024))
+
+
+def clay_tile(name, moss=1., lichen=1.):
+    """小青瓦（舊）：頂點屬性 tv＝每片深淺、tr＝每片的雜訊錯位、tl＝沿瓦長 0 下端→1 上端、tu＝離瓦中線 0→1 瓦邊、ch＝低處（板瓦溝心）。
+    - 冷灰黑底色，一片瓦裡有燒窯雲紋；露在外面的下半段被雨淋淺、被壓住的上半段深；
+    - 下緣一圈水線和幾道往下流的雨痕；
+    - 表皮剝落成一塊塊（露出暖淺灰胎土、邊緣有台階）、下緣和側邊缺角；
+    - 筒瓦背上灰白殼狀地衣圓斑、少數黃斑；板瓦溝裡積泥灰、長苔；
+    尺度都在 1 cm 以上（2048 烘下來約 300 px/m，更細的看不到）。"""
+    m = bpy.data.materials.new(name); N, L, B = K.nodes(m)
+    def A(n):
+        a = N.new('ShaderNodeAttribute'); a.attribute_name = n; return a.outputs['Fac']
+    tv, tr, tl, tu, ch = A('tv'), A('tr'), A('tl'), A('tu'), A('ch')
+    pos = N.new('ShaderNodeNewGeometry').outputs['Position']
+    off = N.new('ShaderNodeCombineXYZ')
+    for k_, f_ in zip('XYZ', (13.7, 5.3, 9.1)): L.new(K.mth(N, L, 'MULTIPLY', tr, f_), off.inputs[k_])
+    va = N.new('ShaderNodeVectorMath'); va.operation = 'ADD'; L.new(pos, va.inputs[0]); L.new(off.outputs[0], va.inputs[1])
+    P = va.outputs[0]                                                            # 每片瓦自己的雜訊
+    exp = K.mth(N, L, 'SUBTRACT', 1, K.mask(N, L, tl, .42, .62))                  # 露在外面的下半段＝1
+    T = TILE_TONES
+    s_ = K.mth(N, L, 'ADD', K.mth(N, L, 'MULTIPLY', tv, .8), K.mth(N, L, 'MULTIPLY', K.mth(N, L, 'SUBTRACT', K.nz(N, L, 4, 3, .5, None, P), .5), .3))
+    c = K.ramp(N, L, s_, [(.0, T[0]), (.33, T[1]), (.66, T[2]), (1., T[3])])
+    c = K.mix(N, L, 1, c, K.ramp(N, L, K.nz(N, L, 11, 4, .6, None, P), [(.35, (.95, .95, .96)), (.65, (1.05, 1.04, 1.03))]), 'MULTIPLY')   # 燒窯雲紋
+    c = K.mix(N, L, 1, c, K.ramp(N, L, exp, [(0, (.78, .78, .78)), (1, (1, 1, 1))]), 'MULTIPLY')                  # 壓住的上段潮、深
+    bl = K.mth(N, L, 'MULTIPLY', exp, K.mth(N, L, 'MULTIPLY', K.mask(N, L, K.nz(N, L, 6, 4, .6, None, P), .38, .7), .55))
+    c = K.mix(N, L, K.mth(N, L, 'MULTIPLY', bl, K.mth(N, L, 'SUBTRACT', 1.15, ch), True), c, TILE_BLEACH)         # 雨淋褪色，筒瓦背最多
+    lip = K.mth(N, L, 'SUBTRACT', 1, K.mask(N, L, tl, .0, .07))
+    streak = K.mask(N, L, K.nz(N, L, 1, 3, .5, (36, 3, 3), P), .6, .72)                                            # 沿坡往下的雨痕（橫向細、沿坡長）
+    dk = K.mth(N, L, 'MAXIMUM', K.mth(N, L, 'MULTIPLY', lip, .55), K.mth(N, L, 'MULTIPLY', streak, K.mth(N, L, 'MULTIPLY', exp, .5)))
+    c = K.mix(N, L, K.mth(N, L, 'MULTIPLY', dk, .7), c, (.04, .041, .043))
+    edge = K.mth(N, L, 'MAXIMUM', K.mth(N, L, 'SUBTRACT', 1, K.mask(N, L, tl, .0, .05)), K.mask(N, L, tu, .9, 1.))
+    chip = K.mth(N, L, 'MULTIPLY', edge, K.mask(N, L, K.nz(N, L, 18, 3, .5, None, P), .7, .73))          # 零星幾個缺口，不是一整圈
+    sp = K.mth(N, L, 'MULTIPLY', exp, K.mask(N, L, K.nz(N, L, 9, 5, .62, None, P), .695, .71))                     # 表皮一塊塊剝落
+    body = K.mth(N, L, 'MAXIMUM', chip, sp)
+    c = K.mix(N, L, K.mth(N, L, 'MULTIPLY', body, .9), c, K.mix(N, L, K.mask(N, L, K.nz(N, L, 40, 2, .5, None, P), .4, .6), TILE_BODY, (.12, .11, .095)))
+    c = K.mix(N, L, 1, c, K.ramp(N, L, K.nz(N, L, 24, 3, .6, None, P), [(.3, (.96, .96, .96)), (.7, (1.04, 1.04, 1.03))]), 'MULTIPLY')    # 手工壓坯的斑駁
+    c = K.mix(N, L, 1, c, K.ramp(N, L, K.nz(N, L, 85, 2, .5, None, P), [(.3, (.92, .92, .92)), (.7, (1.08, 1.08, 1.06))]), 'MULTIPLY')  # 砂粒：亮暗顆粒，打掉塑膠的平滑感
+    pore = K.mask(N, L, K.nz(N, L, 55, 2, .5, None, P), .66, .7)
+    c = K.mix(N, L, K.mth(N, L, 'MULTIPLY', pore, .0), c, (.045, .046, .048))   # 照片上沒有深色小點：關掉
+    bump_l = K.mth(N, L, 'MULTIPLY', K.mth(N, L, 'SUBTRACT', 1, ch), exp)
+    colony = K.mask(N, L, K.nz(N, L, 3, 3, .5, None, pos), .55, .7)                   # 地衣成片長在幾處，不是滿屋頂撒點
+    lc = K.mth(N, L, 'MULTIPLY', K.mth(N, L, 'MULTIPLY', bump_l, colony), K.mask(N, L, K.nz(N, L, 22, 3, .55, None, P), .62, .68))
+    c = K.mix(N, L, K.mth(N, L, 'MULTIPLY', lc, .7 * lichen, True), c, K.ramp(N, L, K.nz(N, L, 90, 2, .5, None, P), [(.35, TILE_LICHEN[0]), (.65, TILE_LICHEN[1])]))
+    oc = K.mth(N, L, 'MULTIPLY', bump_l, K.mask(N, L, K.nz(N, L, 20, 2, .45, None, pos), .78, .8))
+    c = K.mix(N, L, K.mth(N, L, 'MULTIPLY', oc, .8 * lichen, True), c, TILE_OCHRE)
+    du = K.mask(N, L, ch, .3, .8)
+    c = K.mix(N, L, K.mth(N, L, 'MULTIPLY', du, K.mask(N, L, K.nz(N, L, 15, 3, .6, None, pos), .35, .6)), c, TILE_DUST)   # 溝裡泥灰
+    fall = K.nz(N, L, 1, 4, .6, (14, 3, 14), pos)
+    mm = K.mth(N, L, 'MULTIPLY', K.mask(N, L, ch, .35, .85), K.mask(N, L, K.mth(N, L, 'ADD', fall, K.mth(N, L, 'MULTIPLY', K.nz(N, L, 45, 3, .6, None, pos), .25)), .55, .7))
+    c = K.mix(N, L, K.mth(N, L, 'MULTIPLY', mm, moss, True), c, K.ramp(N, L, K.nz(N, L, 25, 4, .6, None, pos), [(.25, TILE_MOSS[0]), (.55, TILE_MOSS[1]), (.85, TILE_MOSS[2])]))
+    L.new(c, B.inputs['Base Color'])
+    r_ = K.mth(N, L, 'ADD', .9, K.mth(N, L, 'MULTIPLY', K.mth(N, L, 'ADD', body, K.mth(N, L, 'ADD', mm, lc)), .14))
+    L.new(K.mth(N, L, 'ADD', r_, K.mth(N, L, 'MULTIPLY', bl, .06)), B.inputs['Roughness'])
+    h = K.mth(N, L, 'ADD', K.mth(N, L, 'ADD', K.mth(N, L, 'MULTIPLY', K.nz(N, L, 7, 3, .6, None, P), .9), K.mth(N, L, 'MULTIPLY', K.nz(N, L, 90, 2, .6, None, P), .45)),
+              K.mth(N, L, 'MULTIPLY', body, -1.))   # 手壓的起伏＋砂粒；剝落、缺角凹一階
+    h = K.mth(N, L, 'ADD', h, K.mth(N, L, 'ADD', K.mth(N, L, 'MULTIPLY', lc, .35), K.mth(N, L, 'MULTIPLY', mm, .6)))
+    h = K.mth(N, L, 'ADD', h, K.mth(N, L, 'MULTIPLY', pore, -.1))
+    L.new(K.bump(N, L, h, .8, .003), B.inputs['Normal'])
+    if 'Specular IOR Level' in B.inputs: B.inputs['Specular IOR Level'].default_value = .2    # 素燒陶，幾乎沒有高光
+    return m
+
+
+WOOD_TAN = ((.075, .045, .02), (.2, .132, .068), (.33, .23, .125))           # 鋸開曬過幾年的杉木板：暖黃褐、偏亮（QY01b 照 scene-2／tv-2）
+WOOD_MID = ((.038, .022, .012), (.095, .06, .033), (.16, .108, .066))      # 用了幾年、還沒曬灰的暖褐木（QY01b 木柵比 QY01a 新）
+
+
+def wood(name, axis, cols=K.WOOD_GREY, crack=1.2, damp=.0, moss=.0, **gw):
     """grain_wood（看得到的年輪、纖維、乾裂、木節）＋下段潮濕發黑（世界高度 damp 公尺以下）＋苔。"""
-    m = grain_wood(name, axis, cols, crack)
+    m = grain_wood(name, axis, cols, crack, **gw)
     if damp:
         N, L, B, c = _bc_src(m)
         edge = K.mth(N, L, 'ADD', world_z(N, L), K.mth(N, L, 'MULTIPLY', K.nz(N, L, 6, 4, .6), .08))
@@ -652,10 +770,13 @@ def _lod_mesh(c, r, small=12, seed=7, seams=None):
     me = c.data                                                                  # UV 接縫上的點也不准塌：跨接縫塌掉的三角形會取到貼圖別處的顏色（石面上冒出淺色碎片）
     if me.uv_layers and (r >= .4 if seams is None else seams):         # 只鎖 LOD1：LOD2 鎖了接縫面數降不下來（實測 0.43），LOD2 在遠處用，碎片只剩一兩個像素
         uvd = me.uv_layers.active.data; seen_uv = {}
-        for lp in me.loops:
-            u = uvd[lp.index].uv; k = (round(u.x, 4), round(u.y, 4))
-            s = seen_uv.setdefault(lp.vertex_index, k)
-            if s != k: bnd.add(lp.vertex_index)
+        skip = {i for i, m in enumerate(me.materials) if m and '_Tiles_' in m.name}   # 瓦：每片自己一塊，接縫都在瓦邊上；全鎖會降不下來（實測 0.67）
+        for poly in me.polygons:
+            if poly.material_index in skip: continue
+            for li in poly.loop_indices:
+                lp = me.loops[li]; u = uvd[li].uv; k = (round(u.x, 4), round(u.y, 4))
+                s = seen_uv.setdefault(lp.vertex_index, k)
+                if s != k: bnd.add(lp.vertex_index)
     vg.add([i for i in range(len(c.data.vertices)) if i not in bnd], 1., 'REPLACE')
     ratio = max(.05, min(1., (r * tri0) / max(1, tri1)))
     md = c.modifiers.new('dec', 'DECIMATE'); md.ratio = ratio; md.use_collapse_triangulate = True
@@ -760,13 +881,14 @@ def run_build(sid, ver, groups, size, info, colliders=(), sockets=(), ratios=((1
     tex = {}
     merged = []
     gobj = {}
-    for gname, objs in groups:
+    for g_ in groups:                                                            # 第三項（可省）＝這組自己的貼圖尺寸
+        gname, objs = g_[:2]; gs = g_[2] if len(g_) > 2 else size
         base = os.path.join(td, f'{sid}_{gname}')
-        bake_atlas(objs, base, size)
+        bake_atlas(objs, base, gs)
         gobj[gname] = join(objs, f'{sid}_{gname}')
         merged.append(gobj[gname])
         for suf in ('Albedo', 'Normal', 'ORM', 'MaskURP'):
-            tex[f'{sid}_{gname}_{suf}.png'] = [size, size]
+            tex[f'{sid}_{gname}_{suf}.png'] = [gs, gs]
     rr = random.Random(7)
     for st_ in strands:                                                          # 草莖：取根部茅草的貼圖，併進那一組（第三項＝每根幾個頂點）
         so, gname = st_[:2]
