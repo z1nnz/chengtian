@@ -81,3 +81,13 @@
 | `open3` | `zones/open3.py` | 溪水、落水、溪石套上遠處霧氣（高空圖原本有一塊黑）；隱藏 15 叢擋住房子的竹子（名單由 `zones/open3_calc.py` 算出） |
 
 目前村子版本 `A1_village_l53.blend`。前後對照 `preview/weir_before_after_1218.jpg`。
+
+## 第七批（12/18，分支 `art/core-1218-a1-road-tree`）
+
+| 開關 | 腳本 | 內容 |
+|---|---|---|
+| `tree3` | `zones/tree3.py` | 大樟樹葉色：透光調弱、壓深、偏橄欖綠、加深淺變化（只改材質，樹形不動） |
+| `pave4` | `zones/pave4.py` | 主路從村口石燈到廣場鋪不規則石板，中間鋪滿、兩邊漸疏露土 |
+
+算圖加了 `tight` 開關：鏡頭外的東西收得更緊（影子範圍 18 m），村子太大、記憶體不夠時用。民居巷鏡頭 `D_H1` 往前挪，避開前景陶罐。
+目前村子版本 `A1_village_l55.blend`。前後對照 `preview/camphor_tone_before_after_1218.jpg`、`preview/main_road_before_after_1218.jpg`。
