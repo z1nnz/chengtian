@@ -1,6 +1,6 @@
 # PR 總帳
 
-> 由 `tools/registry/build-registry.mjs` 產生，**不要手改**；要更新就重跑。產生時間：2026-12-18 07:14 UTC。
+> 由 `tools/registry/build-registry.mjs` 產生，**不要手改**；要更新就重跑。產生時間：2026-12-18 19:03 UTC。
 > 人：A = Johnnnny0823（John）、B = joshsu54（Josh）、C = Eli-0731（Eli）、核心組 = z1nnz（含 Claude Code、Codex 代提交）。
 
 | PR | 誰 | 狀態 | 日期 | 分支 | 做了什麼（標題） | 動到的主要資料夾（檔案數） |
@@ -190,9 +190,10 @@
 | [#187](https://github.com/z1nnz/chengtian/pull/187) | 核心組 | 已合併 | 2026-12-16 | `art/core-1217-a1-models` | 【核心組】12/17 ST01–ST13、ZN01–ZN19：青溪村核心模型母稿、組裝腳本、Codex 生活道具 | `art/source/core-a1-v1`(133)、`art/source/codex-a1-v1`(128) |
 | [#188](https://github.com/z1nnz/chengtian/pull/188) | 核心組 | 已合併 | 2026-12-16 | `art/core-1217-a1-models-2` | 【核心組】12/17 H01–H26、GT02、BR01、PZ、LF01–LF13：青溪村房屋、地標、樹的母稿與 Codex 道具 GLB | `art/exports/codex-a1-v1`(65)、`art/source/core-a1-v1`(59)、`art/source/codex-a1-v1`(4) |
 | [#189](https://github.com/z1nnz/chengtian/pull/189) | 核心組 | 已合併 | 2026-12-16 | `art/core-1217-a1-creek-chimney` | 【核心組】12/17 PL01、CH01、SM01、桑樹：牌樓、煙囪、炊煙與溪中小島 | `art/source/core-a1-v1`(15)、`"art/source`(1) |
-| [#190](https://github.com/z1nnz/chengtian/pull/190) | B | 開啟中 | 2026-12-17 | `art/b-1207-qy-animal-pens` | 【B】12/15 QY01b：豬圈（木柵＋板瓦頂） | `art/previews/qingxi-yards-b`(33)、`art/exports/qingxi-yards-b`(25)、`art/references/QY01b`(10)、`art/source/qingxi-yards-b`(4) |
+| [#190](https://github.com/z1nnz/chengtian/pull/190) | B | 已合併 | 2026-12-18 | `art/b-1207-qy-animal-pens` | 【B】12/15 QY01b：豬圈（木柵＋板瓦頂） | `art/previews/qingxi-yards-b`(33)、`art/exports/qingxi-yards-b`(25)、`art/references/QY01b`(10)、`art/source/qingxi-yards-b`(4) |
 | [#191](https://github.com/z1nnz/chengtian/pull/191) | 核心組 | 已合併 | 2026-12-17 | `art/core-1218-a1-market-creek` | 【核心組】12/18 MS05–MS06、TR：市集攤子七種與道具、柚子和木芙蓉，廣場小街、溪岸、村口菜園 | `art/source/core-a1-v1`(37) |
 | [#192](https://github.com/z1nnz/chengtian/pull/192) | 核心組 | 已合併 | 2026-12-17 | `art/core-1218-a1-mill-yard` | 【核心組】12/18 QB01、TS01：水磨坊、入村路、演武場圍欄、大路稻田 | `art/source/core-a1-v1`(11)、`docs/registry/branches.md`(1)、`docs/registry/folders.md`(1)、`docs/registry/prs.md`(1) |
 | [#193](https://github.com/z1nnz/chengtian/pull/193) | C | 開啟中 | 2026-12-17 | `Eli-0731:art/c-1207-qn-tea-pottery` | 【C】12/15 QN03–QN04：青溪茶屋、陶器店室內（含兩間店的櫃檯、灶上燻黑、圓茶桌） | — |
 | [#194](https://github.com/z1nnz/chengtian/pull/194) | C | 開啟中 | 2026-12-17 | `Eli-0731:fix/c-1218-gt01-yardgate-v004` | 【C】12/15 GT01：院門 GT01_01 v004、GT01_02–04 v002（#165 收尾） | — |
 | [#195](https://github.com/z1nnz/chengtian/pull/195) | 核心組 | 已合併 | 2026-12-18 | `art/core-1218-a1-weir` | 【核心組】12/18 QS03：石堰落水、溪水霧氣、高空疏竹 | `art/source/core-a1-v1`(6)、`docs/registry/branches.md`(1)、`docs/registry/folders.md`(1)、`docs/registry/prs.md`(1) |
+| [#196](https://github.com/z1nnz/chengtian/pull/196) | 核心組 | 已合併 | 2026-12-18 | `art/core-1218-a1-road-tree` | 【核心組】12/18 GT02、主路：大樟樹葉色、主路石板 | `art/source/core-a1-v1`(6)、`docs/registry/branches.md`(1)、`docs/registry/folders.md`(1)、`docs/registry/prs.md`(1) |
