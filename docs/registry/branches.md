@@ -1,20 +1,21 @@
 # 分支總帳
 
-> 由 `tools/registry/build-registry.mjs` 產生，**不要手改**；人工判斷寫在 `tools/registry/notes.json`。產生時間：2026-12-17 20:19 UTC。
+> 由 `tools/registry/build-registry.mjs` 產生，**不要手改**；人工判斷寫在 `tools/registry/notes.json`。產生時間：2026-12-18 06:40 UTC。
 > 「main 沒有的檔案」= 這條分支改過、而現在內容和 main 不一樣的檔案數（用內容比，不是比提交編號）。0 代表分支裡的東西都已在 main，刪掉也不會遺失，但先保留不刪。
 
 - 主線：1 條
 - 待審：2 條
-- 內容都在 main，可封存：123 條
+- 內容都在 main，可封存：124 條
 - 舊版或試驗，保留參考：29 條
 - 核心組進行中：1 條
 - 內容都在 main（只差幾個小檔）：6 條
 
 | 分支 | 分類 | 最後更新 | 最後提交者 | main 沒有的檔案 | PR | 做了什麼 | 備註 |
 |---|---|---|---|---:|---|---|---|
-| `main` | 主線 | 2026-12-18 | z1nnz | 0 | 沒有 PR | Merge pull request #191 from z1nnz/art/core-1218-a1-market-creek |  |
+| `main` | 主線 | 2026-12-18 | z1nnz | 0 | 沒有 PR | Merge pull request #192 from z1nnz/art/core-1218-a1-mill-yard |  |
 | `art/b-1207-qy-animal-pens` | 待審 | 2026-12-18 | z1nnz | 72 | [#184](https://github.com/z1nnz/chengtian/pull/184) 已合併、[#190](https://github.com/z1nnz/chengtian/pull/190) 開啟中 | 【B】12/15 QY01b：豬圈（木柵＋板瓦頂） |  |
 | `art/core-1218-a1-market-creek` | 內容都在 main，可封存 | 2026-12-18 | z1nnz | 0 | [#191](https://github.com/z1nnz/chengtian/pull/191) 已合併 | 【核心組】12/18 MS05–MS06、TR：市集攤子七種與道具、柚子和木芙蓉，廣場小街、溪岸、村口菜園 |  |
+| `art/core-1218-a1-mill-yard` | 內容都在 main，可封存 | 2026-12-18 | z1nnz | 0 | [#192](https://github.com/z1nnz/chengtian/pull/192) 已合併 | 【核心組】12/18 QB01、TS01：水磨坊、入村路、演武場圍欄、大路稻田 |  |
 | `art/a-1204-qs-walls-posts` | 內容都在 main，可封存 | 2026-12-17 | z1nnz | 0 | [#174](https://github.com/z1nnz/chengtian/pull/174) 已合併 | 【A】12/04 QS05–QS07：橋頭石柱、矮石牆、花圃石邊 |  |
 | `art/a-1207-qr-repaired` | 內容都在 main，可封存 | 2026-12-17 | z1nnz | 0 | [#177](https://github.com/z1nnz/chengtian/pull/177) 已合併 | 【A】12/07 QR09–QR10：修好的渠、草袋圍堰（QR09 堰體、QR11、QR12 改由核心組做） |  |
 | `art/a-1207-qr-worksite` | 內容都在 main，可封存 | 2026-12-17 | z1nnz | 0 | [#176](https://github.com/z1nnz/chengtian/pull/176) 已合併 | 【A】12/07 QR06–QR08：木樁護岸、打樁架、新開石塊（QR05 改由核心組做） |  |
