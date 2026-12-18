@@ -2078,7 +2078,7 @@ if 'lane' in AV: exec(compile(open(ZD + 'lane.py', encoding='utf-8').read(), 'la
 SHOTS['TOP'] = ((-5, -28, 120), (-5, -27.99, 0), 24)
 if 'verge' in AV: exec(compile(open(ZD + 'verge.py', encoding='utf-8').read(), 'verge.py', 'exec'))
 SHOTS.update({'GL1': ((1.5, -56, 1.8), (6, -38, 2), 24), 'GL2': ((28.5, -2.5, 1.9), (37, -18, 1.8), 24), 'GL3': ((-25, -3, 1.9), (-38, -5, 2), 24), 'GL4': ((-3, -84, 2.2), (-17, -70, 1.5), 24)})
-SHOTS.update({'D_OV1': ((0, -190, 85), (0, -40, 0), 26), 'D_OV2': ((110, 55, 70), (-5, -35, 0), 24), 'D_OV3': ((-125, -45, 55), (0, -35, 0), 24), 'D_E1': ((1, -100, 1.7), (0, -40, 5), 24), 'D_E2': ((15, -106, 1.7), (-3, -80, 2.5), 24), 'D_E3': ((-22, -98, 6), (4, -80, 1), 24), 'D_P1': ((-1.5, -31, 2.9), (0, 0, 8.0), 17), 'D_P2': ((1.5, 22, 2.2), (0, 0, 6.0), 17), 'D_P3': ((21, -4, 2.2), (0, 0, 6.0), 17), 'D_P4': ((-20, 4, 2.2), (0, 0, 6.0), 17), 'D_K1': ((-58, -47, 2.0), (-25, -8, 6), 22), 'D_K2': ((-44.6, -16, 4.0), (-34, -58, -1), 24), 'D_K3': ((-30, -15.5, 1.7), (-46, -19, 1.5), 24), 'D_K4': ((-72, 86, 3.0), (-46, 0, 3), 24), 'D_K5': ((-27, -72, 2.0), (-40, -58, -0.5), 24), 'D_X1': ((0, -74, 1.7), (-3, -140, 3), 22), 'D_X2': ((-6, -178, 3), (0, -60, 8), 24), 'D_X3': ((22, -132, 1.7), (6, -142, 1.5), 24), 'D_H1': ((40, -64, 1.7), (20, -32, 4), 24), 'D_H2': ((22, -33, 1.7), (36, -56, 1.5), 24), 'D_H3': ((40, -40, 4.5), (28, -52, 0), 24), 'D_T1': ((34, -6, 2.0), (55, 3, 1.5), 22), 'D_T2': ((68, 14, 3.0), (45, -2, 1), 24), 'D_A1': ((-5, -60, 1.8), (-25, -70, 1.5), 24), 'D_A2': ((-38, -60, 2.5), (-18, -70, 1), 24), 'D_N1': ((5, 66, 6), (0, -25, 4), 24)})
+SHOTS.update({'D_OV1': ((0, -190, 85), (0, -40, 0), 26), 'D_OV2': ((110, 55, 70), (-5, -35, 0), 24), 'D_OV3': ((-125, -45, 55), (0, -35, 0), 24), 'D_E1': ((1, -100, 1.7), (0, -40, 5), 24), 'D_E2': ((15, -106, 1.7), (-3, -80, 2.5), 24), 'D_E3': ((-22, -98, 6), (4, -80, 1), 24), 'D_P1': ((-1.5, -31, 2.9), (0, 0, 8.0), 17), 'D_P2': ((1.5, 22, 2.2), (0, 0, 6.0), 17), 'D_P3': ((21, -4, 2.2), (0, 0, 6.0), 17), 'D_P4': ((-20, 4, 2.2), (0, 0, 6.0), 17), 'D_K1': ((-58, -47, 2.0), (-25, -8, 6), 22), 'D_K2': ((-44.6, -16, 4.0), (-34, -58, -1), 24), 'D_K3': ((-30, -15.5, 1.7), (-46, -19, 1.5), 24), 'D_K4': ((-72, 86, 3.0), (-46, 0, 3), 24), 'D_K5': ((-33.6, -71.2, 0.9), (-39.2, -60.4, -0.5), 24), 'D_X1': ((0, -74, 1.7), (-3, -140, 3), 22), 'D_X2': ((-6, -178, 3), (0, -60, 8), 24), 'D_X3': ((22, -132, 1.7), (6, -142, 1.5), 24), 'D_H1': ((38.2, -62.0, 1.7), (19.5, -32, 4), 24), 'D_H2': ((22, -33, 1.7), (36, -56, 1.5), 24), 'D_H3': ((40, -40, 4.5), (28, -52, 0), 24), 'D_T1': ((34, -6, 2.0), (55, 3, 1.5), 22), 'D_T2': ((68, 14, 3.0), (45, -2, 1), 24), 'D_A1': ((-5, -60, 1.8), (-25, -70, 1.5), 24), 'D_A2': ((-38, -60, 2.5), (-18, -70, 1), 24), 'D_N1': ((5, 66, 6), (0, -25, 4), 24)})
 if 'lawns' in AV: import re; exec(compile(open(ZD + 'lawns.py', encoding='utf-8').read(), 'lawns.py', 'exec'))
 if 'plaza2' in AV: exec(compile(open(ZD + 'plaza.py', encoding='utf-8').read(), 'plaza.py', 'exec'))
 if 'banks' in AV: import re; exec(compile(open(ZD + 'banks.py', encoding='utf-8').read(), 'banks.py', 'exec'))
@@ -2086,16 +2086,50 @@ if 'market' in AV: import re; exec(compile(open(ZD + 'market_ring.py', encoding=
 SHOTS.update({'MR1': ((.6, -31.5, 1.8), (0, 0, 4.2), 26), 'MR2': ((8.2, -9.2, 1.7), (14.5, 6, 1.5), 24), 'MR3': ((0, -40, 17), (0, -7, 0), 26), 'MR4': ((1.6, 10.8, 1.75), (-9.5, 11.5, 1.3), 24), 'MR5': ((-1.2, -24.5, 1.7), (3.2, -14, 1.7), 24)})      # 市集鏡頭
 if 'creek' in AV: import re, numpy as np; exec(compile(open(ZD + 'creekside.py', encoding='utf-8').read(), 'creekside.py', 'exec'))
 if 'entrance' in AV: import re, numpy as np; exec(compile(open(ZD + 'entrance.py', encoding='utf-8').read(), 'entrance.py', 'exec'))
+# 12/18 鏡頭移到設計圖的實際位置：K3 對準橋的中線、K1 站到溪邊、H3 避開柚子樹
+SHOTS.update({'D_K3': ((-30.0, -12.8, 1.75), (-46.3, -18.0, 1.7), 24), 'D_K1': ((-48.4, -45.6, 1.5), (-33, -14, 3.2), 22), 'D_H3': ((34.2, -44.6, 4.2), (27, -53, 2.0), 22)})
+if 'detail2' in AV: import re, numpy as np; exec(compile(open(ZD + 'detail2.py', encoding='utf-8').read(), 'detail2.py', 'exec'))
+SHOTS.update({'D_K4': ((-78.6, 77.6, 2.5), (-64.2, 60.5, 1.5), 24), 'D_K4b': ((-79, 71, 2.2), (-67, 69.5, 1.8), 24)})      # K4：站在上游看磨坊、水閘和村子
+if 'mill' in AV: import re, numpy as np; exec(compile(open(ZD + 'mill.py', encoding='utf-8').read(), 'mill.py', 'exec'))
+SHOTS.update({'D_T2': ((62.5, 10.5, 3.0), (45, -2, 1.2), 22), 'D_N1b': ((4.6, 64.5, 1.8), (3.5, 30, 2.4), 24)})
+if 'road3' in AV: import re, numpy as np; exec(compile(open(ZD + 'road3.py', encoding='utf-8').read(), 'road3.py', 'exec'))
+SHOTS['D_T2'] = ((66.6, 10.4, 3.2), (46, 1.2, 1.7), 23)
+if 'yard3' in AV: import re; exec(compile(open(ZD + 'yard3.py', encoding='utf-8').read(), 'yard3.py', 'exec'))
+if 'weir2' in AV: import re; exec(compile(open(ZD + 'weir2.py', encoding='utf-8').read(), 'weir2.py', 'exec'))
+if 'open3' in AV: import re; exec(compile(open(ZD + 'open3.py', encoding='utf-8').read(), 'open3.py', 'exec'))
+if 'tree3' in AV: exec(compile(open(ZD + 'tree3.py', encoding='utf-8').read(), 'tree3.py', 'exec'))
+if 'pave4' in AV: import re; exec(compile(open(ZD + 'pave4.py', encoding='utf-8').read(), 'pave4.py', 'exec'))
 if 'save' in AV: bpy.ops.wm.save_as_mainfile(filepath=A1 + 'village/' + SAVEAS + '.blend', compress=True)
 if 'render' in AV:
     cam = bpy.data.objects.new('zone_cam', bpy.data.cameras.new('zone_cam')); sc.collection.objects.link(cam); sc.camera = cam
     sc.cycles.transparent_max_bounces = 48; sc.cycles.samples = 64; sc.render.resolution_x, sc.render.resolution_y = 1600, 900
     try:
         pf = bpy.context.preferences.addons['cycles'].preferences; pf.compute_device_type = 'OPTIX'; pf.get_devices()
-        for x in pf.devices: x.use = True
+        for x in pf.devices: x.use = x.type == 'OPTIX'      # 只用顯示卡；CPU 一起開會多建一份 Embree BVH，記憶體翻倍
+        print('DEV', [(x.name, x.type, x.use) for x in pf.devices], flush=True)
         sc.cycles.device = 'GPU'
     except Exception as e: print(e)
     only = next((a[5:].split(',') for a in AV if a.startswith('only=')), list(SHOTS))
+    # 省記憶體：打包在檔案裡的貼圖寫到硬碟快取（同內容只留一份），Cycles 直接讀檔、重複的只載一次；只影響算圖
+    import hashlib; TC = 'D:/chengtian/4-素材與快取/a1-scene/zones/texcache/'; os.makedirs(TC, exist_ok=True); npk = 0; uq = set()
+    for im in list(bpy.data.images):
+        if not im.packed_file or im.source != 'FILE' or not im.users or len(im.packed_files) > 1: continue
+        dt = im.packed_file.data; h_ = hashlib.md5(dt).hexdigest(); ex = '.png' if dt[:4] == b'\x89PNG' else '.jpg' if dt[:2] == b'\xff\xd8' else '.exr' if dt[:4] == b'\x76\x2f\x31\x01' else os.path.splitext(im.filepath)[1] or '.png'; fp = TC + h_ + ex
+        if not os.path.exists(fp): open(fp, 'wb').write(dt)
+        im.unpack(method='REMOVE'); im.filepath = fp; npk += 1; uq.add(h_)
+    print('TEX unpacked', npk, 'unique', len(uq), 'all images', len(bpy.data.images), flush=True)
+    # 縮小版貼圖：先在硬碟縮好再讀，記憶體不會載入 4K 原圖（near 旗標 = 2048，給近拍）；只影響算圖，不存檔
+    if 'fulltex' not in AV:
+        import json, subprocess; MX = 2048 if 'near' in AV else 1024; SC = TC[:-1] + f'_{MX}/'; os.makedirs(SC, exist_ok=True); jb = []; im_ = []
+        for im in bpy.data.images:
+            if im.source != 'FILE' or not im.users or im.packed_file: continue
+            fp = os.path.normpath(bpy.path.abspath(im.filepath, library=im.library)); ex = os.path.splitext(fp)[1].lower()
+            if ex not in ('.png', '.jpg', '.jpeg', '.tga', '.tif', '.tiff', '.webp') or not os.path.exists(fp): continue
+            dst = SC + hashlib.md5((fp + str(os.path.getmtime(fp))).encode()).hexdigest() + ('.jpg' if ex in ('.jpg', '.jpeg') else '.png'); jb.append((fp, dst, MX)); im_.append((im, dst))
+        jf = SC + 'list.json'; json.dump(jb, open(jf, 'w', encoding='utf-8')); r_ = subprocess.run(['python', ZD + 'shrink.py', jf], capture_output=True, text=True); print(r_.stdout[-600:], r_.stderr[-400:], flush=True); ns_ = 0
+        for im, dst in im_:
+            if os.path.exists(dst): cs = im.colorspace_settings.name; am = im.alpha_mode; im.filepath = dst; im.colorspace_settings.name = cs; im.alpha_mode = am; ns_ += 1
+        print('TEX small', ns_, '/', len(im_), 'other', sum(1 for i in bpy.data.images if i.users and i.source == 'FILE') - len(im_), flush=True)
     if 'half' in AV: sc.cycles.samples = 40; sc.render.resolution_x, sc.render.resolution_y = 1120, 630
     if 'tex1k' in AV:      # 大遠景：貼圖最大 1024，只影響算圖
         sc.render.use_simplify = True; sc.render.simplify_subdivision_render = 6; print('TEX options', [i.identifier for i in sc.cycles.bl_rna.properties['texture_limit_render'].enum_items], flush=True); sc.cycles.texture_limit_render = '1024'
@@ -2103,10 +2137,11 @@ if 'render' in AV:
     bpy.context.view_layer.update(); CU = []
     for o in bpy.data.objects:
         if o.type == 'MESH' and not o.hide_render: bb = [o.matrix_world @ Vector(c) for c in o.bound_box]; c_ = sum(bb, Vector()) / 8; CU.append((o, c_, max((b - c_).length for b in bb)))
+    SR_, SK_ = (18, 2.2) if 'tight' in AV else (30, 1)      # tight：影子範圍 18 m、小東西門檻放大，記憶體不夠時用
     def cull(loc, tg, ln):
         L_ = Vector(loc); f_ = (Vector(tg) - L_).normalized(); half = math.atan(18 / ln * 1.15) + .10; n_ = 0
         for o, c_, r_ in CU:
-            d = (c_ - L_).length; keep = r_ > 60 or (d - r_ < 30 and (r_ > .25 or d < 45)) or (f_.angle(c_ - L_, 0) - math.asin(min(1, r_ / max(d, .01))) < half and r_ / d > (.0012 if d < 40 else .0035)); o.hide_render = not keep; n_ += not keep
+            d = (c_ - L_).length; keep = r_ > 60 or (d - r_ < SR_ and (r_ > .25 or d < 45)) or (f_.angle(c_ - L_, 0) - math.asin(min(1, r_ / max(d, .01))) < half and r_ / d > (.0012 if d < 40 else .0035) * SK_); o.hide_render = not keep; n_ += not keep
         print('CULL', n_, '/', len(CU), flush=True)
     for k in only:
         loc, tg, ln = SHOTS[k]; cam.location = loc; cam.data.lens = ln; cam.rotation_euler = (Vector(tg) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()

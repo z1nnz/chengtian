@@ -58,3 +58,36 @@
 目前村子版本 `A1_village_l39.blend`（3 GB，超過 LFS 單檔上限，不放進 repo）。
 
 算整個村子要 50–60 GB 記憶體。用 `bl.py` 開 Blender：一次只准一個，快用光時自動停掉，不會拖垮電腦。大遠景加 `tex1k`（貼圖最大 1024）。前後對照在 `preview/*_1218.jpg`。
+
+## 第五批（12/18，分支 `art/core-1218-a1-mill-yard`）
+
+這批是村子配置和腳本，沒有新的母稿。`zones/village_zones.py` 新增的開關，要照順序跑：
+
+| 開關 | 腳本 | 內容 |
+|---|---|---|
+| `detail2` | `zones/detail2.py` | 橋頭不規則石板與燈柱、藥草園石邊、演武場木樁的石頭和草 |
+| `mill` | `zones/mill.py` | 水磨坊換成 Josh 的 QB01a v005＋QB01b（`art/exports/qingxi-mill-vines-b`），加石砌基座、落水、小水閘、岸石、草花 |
+| `road3` | `zones/road3.py` | 北邊入村路石板、柴堆、路緣石和花叢；村外大路兩側；炊煙改成連續的一條 |
+| `yard3` | `zones/yard3.py` | 演武場圍欄和木樁換成粗圓木加麻繩；大路右邊補兩塊稻田 |
+
+`zones/shrink.py` 先把貼圖縮成快取，再算圖就不會吃光記憶體。
+目前村子版本 `A1_village_l50.blend`（3.3 GB，超過 LFS 單檔上限，不放進 repo）。前後對照在 `preview/*_1218.jpg`。
+
+## 第六批（12/18，分支 `art/core-1218-a1-weir`）
+
+| 開關 | 腳本 | 內容 |
+|---|---|---|
+| `weir2` | `zones/weir2.py` | 石堰：溪面在壩前後分兩個高度，壩頂壓到水面，整排落水和白沫，石頭變深、長苔，兩岸加大石頭，水閘換粗木 |
+| `open3` | `zones/open3.py` | 溪水、落水、溪石套上遠處霧氣（高空圖原本有一塊黑）；隱藏 15 叢擋住房子的竹子（名單由 `zones/open3_calc.py` 算出） |
+
+目前村子版本 `A1_village_l53.blend`。前後對照 `preview/weir_before_after_1218.jpg`。
+
+## 第七批（12/18，分支 `art/core-1218-a1-road-tree`）
+
+| 開關 | 腳本 | 內容 |
+|---|---|---|
+| `tree3` | `zones/tree3.py` | 大樟樹葉色：透光調弱、壓深、偏橄欖綠、加深淺變化（只改材質，樹形不動） |
+| `pave4` | `zones/pave4.py` | 主路從村口石燈到廣場鋪不規則石板，中間鋪滿、兩邊漸疏露土 |
+
+算圖加了 `tight` 開關：鏡頭外的東西收得更緊（影子範圍 18 m），村子太大、記憶體不夠時用。民居巷鏡頭 `D_H1` 往前挪，避開前景陶罐。
+目前村子版本 `A1_village_l55.blend`。前後對照 `preview/camphor_tone_before_after_1218.jpg`、`preview/main_road_before_after_1218.jpg`。
