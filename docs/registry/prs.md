@@ -1,6 +1,6 @@
 # PR 總帳
 
-> 由 `tools/registry/build-registry.mjs` 產生，**不要手改**；要更新就重跑。產生時間：2026-12-18 06:40 UTC。
+> 由 `tools/registry/build-registry.mjs` 產生，**不要手改**；要更新就重跑。產生時間：2026-12-18 07:14 UTC。
 > 人：A = Johnnnny0823（John）、B = joshsu54（Josh）、C = Eli-0731（Eli）、核心組 = z1nnz（含 Claude Code、Codex 代提交）。
 
 | PR | 誰 | 狀態 | 日期 | 分支 | 做了什麼（標題） | 動到的主要資料夾（檔案數） |
@@ -195,3 +195,4 @@
 | [#192](https://github.com/z1nnz/chengtian/pull/192) | 核心組 | 已合併 | 2026-12-17 | `art/core-1218-a1-mill-yard` | 【核心組】12/18 QB01、TS01：水磨坊、入村路、演武場圍欄、大路稻田 | `art/source/core-a1-v1`(11)、`docs/registry/branches.md`(1)、`docs/registry/folders.md`(1)、`docs/registry/prs.md`(1) |
 | [#193](https://github.com/z1nnz/chengtian/pull/193) | C | 開啟中 | 2026-12-17 | `Eli-0731:art/c-1207-qn-tea-pottery` | 【C】12/15 QN03–QN04：青溪茶屋、陶器店室內（含兩間店的櫃檯、灶上燻黑、圓茶桌） | — |
 | [#194](https://github.com/z1nnz/chengtian/pull/194) | C | 開啟中 | 2026-12-17 | `Eli-0731:fix/c-1218-gt01-yardgate-v004` | 【C】12/15 GT01：院門 GT01_01 v004、GT01_02–04 v002（#165 收尾） | — |
+| [#195](https://github.com/z1nnz/chengtian/pull/195) | 核心組 | 已合併 | 2026-12-18 | `art/core-1218-a1-weir` | 【核心組】12/18 QS03：石堰落水、溪水霧氣、高空疏竹 | `art/source/core-a1-v1`(6)、`docs/registry/branches.md`(1)、`docs/registry/folders.md`(1)、`docs/registry/prs.md`(1) |
