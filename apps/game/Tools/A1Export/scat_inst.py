@@ -13,6 +13,7 @@ exec(compile(head, 'a1_unity_export_head', 'exec'))
 exec(compile('# 1) 原型' + sec1, 'a1_unity_export_sec1', 'exec'))
 import numpy as np, collections, math
 os.makedirs(OUTDIR, exist_ok=True)
+HI_CAP = 1500   # 近處網格最多面數
 
 
 def _tgt(k):
@@ -131,14 +132,40 @@ for k in sorted(INST):
     except Exception: pass
     ob = bpy.data.objects.new(nm, me); sc.collection.objects.link(ob)
     export_fbx(ob, os.path.join(OUTDIR, nm + '.fbx')); drop(ob)
+    hi = ''
+    me0 = bpy.data.meshes.get(k)
+    if me0 is not None and ntri(me0) > len(LS) * 1.5:   # 12/20 近處用原本的網格（減到 140 面的稻子只剩幾根，看起來稀）
+        from mathutils import kdtree
+        vc = np.zeros((len(V), 3)); vn = np.zeros(len(V))
+        np.add.at(vc, LV, pc[:, :3]); np.add.at(vn, LV, 1); vc /= np.maximum(vn, 1)[:, None]
+        kt = kdtree.KDTree(len(V))
+        for vi, co in enumerate(V): kt.insert(co, vi)
+        kt.balance()
+        mh = me0.copy(); obh = bpy.data.objects.new(nm + '_HI', mh); sc.collection.objects.link(obh)
+        if ntri(mh) > HI_CAP:
+            dm = obh.modifiers.new('d', 'DECIMATE'); dm.ratio = HI_CAP / ntri(mh)
+            with bpy.context.temp_override(object=obh, active_object=obh): bpy.ops.object.modifier_apply(modifier='d')
+        mh = obh.data
+        for c_ in list(mh.color_attributes): mh.color_attributes.remove(c_)
+        hl = np.array([mh.loops[i].vertex_index for i in range(len(mh.loops))])
+        hv = np.array([kt.find(mh.vertices[i].co)[1] for i in range(len(mh.vertices))])
+        hc = np.ones((len(hl), 4), np.float32); hc[:, :3] = vc[hv[hl]]
+        ca = mh.color_attributes.new('UXBake', 'BYTE_COLOR', 'CORNER'); ca.data.foreach_set('color', hc.ravel())
+        mh.color_attributes.active_color = ca
+        try: mh.color_attributes.render_color_index = mh.color_attributes.active_color_index
+        except Exception: pass
+        for i in range(len(mh.materials)): mh.materials[i] = None
+        hi = nm + '_HI.fbx'; export_fbx(obh, os.path.join(OUTDIR, hi)); drop(obh)
+        print('SI hi', hi, ntri(me0), flush=True)
     rows = INST[k]; random.shuffle(rows)   # 打亂 → Unity 遠處只畫前面一部分 = 隨機抽
-    recs.append((nm + '.fbx', rows, pm))
+    recs.append((nm + '.fbx', rows, pm, hi))
     print('SI kind', nm, len(rows), len(LS), np.round(pm, 3), flush=True)
 
 with open(os.path.join(OUTDIR, 'A1_scatter.bytes'), 'wb') as f:
-    f.write(b'A1SC'); f.write(struct.pack('<ii', 1, len(recs)))
-    for fbx, rows, pm in recs:
-        b = fbx.encode('utf-8'); f.write(struct.pack('<i', len(b))); f.write(b); f.write(struct.pack('<i', len(rows)))
+    f.write(b'A1SC'); f.write(struct.pack('<ii', 2, len(recs)))
+    for fbx, rows, pm, hi in recs:
+        b = fbx.encode('utf-8'); f.write(struct.pack('<i', len(b))); f.write(b)
+        b = hi.encode('utf-8'); f.write(struct.pack('<i', len(b))); f.write(b); f.write(struct.pack('<i', len(rows)))
         arr = np.zeros((len(rows), 16), np.float32)
         for j, (mu, mean) in enumerate(rows):
             arr[j, :12] = mu; arr[j, 12:15] = np.clip(mean / pm, .25, 4); arr[j, 15] = 1
