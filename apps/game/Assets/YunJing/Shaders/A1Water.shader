@@ -14,7 +14,9 @@ Shader "YunJing/A1Water"
         _Speed ("Flow speed (m/s)", Float) = 0.5
         _Ripple ("Ripple strength", Range(0, 1)) = 0.3
         _Gloss ("Sun glint sharpness", Range(16, 512)) = 180
-        _Alpha ("Opacity", Range(0, 1)) = 0.82
+        _Alpha ("Opacity (old, unused)", Range(0, 1)) = 0.82
+        _Absorb ("Absorption per metre", Float) = 0.9
+        _Refract ("Refraction strength", Float) = 0.035
     }
     SubShader
     {
@@ -23,7 +25,6 @@ Shader "YunJing/A1Water"
         {
             Name "Water"
             Tags { "LightMode" = "UniversalForward" }
-            Blend SrcAlpha OneMinusSrcAlpha
             ZWrite Off
             Cull Off
 
@@ -33,19 +34,21 @@ Shader "YunJing/A1Water"
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Shallow, _Deep, _Sky; float4 _Flow;
-                float _Speed, _Ripple, _Gloss, _Alpha;
+                float _Speed, _Ripple, _Gloss, _Alpha, _Absorb, _Refract;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; };
-            struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float fogCoord : TEXCOORD1; };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float fogCoord : TEXCOORD1; float4 screenPos : TEXCOORD2; };
 
             Varyings vert(Attributes v)
             {
                 Varyings o; VertexPositionInputs p = GetVertexPositionInputs(v.positionOS.xyz);
-                o.positionCS = p.positionCS; o.positionWS = p.positionWS; o.fogCoord = ComputeFogFactor(p.positionCS.z);
+                o.positionCS = p.positionCS; o.positionWS = p.positionWS; o.fogCoord = ComputeFogFactor(p.positionCS.z); o.screenPos = ComputeScreenPos(p.positionCS);
                 return o;
             }
 
@@ -70,15 +73,25 @@ Shader "YunJing/A1Water"
                 float3 n = normalize(float3(-dx * _Ripple, 1, -dz * _Ripple));
                 float3 view = normalize(GetWorldSpaceViewDir(i.positionWS));
                 float fresnel = pow(1 - saturate(dot(n, view)), 4);
-                half3 colour = lerp(_Shallow.rgb, _Deep.rgb, smoothstep(0.25, 0.75, noise(m * 0.12)));
-                colour = lerp(colour, _Sky.rgb, saturate(fresnel * 0.5 + 0.05));
+                // 12/21 真的水：看穿到溪底（折射，跟著波紋扭），越深越綠（吸收），邊緣反射天光
+                float2 suv = i.screenPos.xy / i.screenPos.w;
+                float surfEye = i.screenPos.w;
+                float d0 = LinearEyeDepth(SampleSceneDepth(suv), _ZBufferParams) - surfEye;
+                float2 ruv = suv + n.xz * _Refract * saturate(d0 * 2);
+                float d1 = LinearEyeDepth(SampleSceneDepth(ruv), _ZBufferParams) - surfEye;
+                if (d1 < 0) { ruv = suv; d1 = d0; }               // 折射到水面前面的東西 → 不扭
+                float depth = min(max(d1, 0), .5) * saturate(dot(view, float3(0, 1, 0)) + .3);   // 12/21 溪底鵝卵石是批次畫的、不寫深度 → 讀到的是底下地形（好幾公尺）；這條溪很淺，最多算 0.5 m
+                half3 bed = SampleSceneColor(ruv);
+                half3 tint = lerp(_Shallow.rgb, _Deep.rgb, smoothstep(0.25, 0.75, noise(m * 0.12)) * .3);
+                half3 absorb = exp(-depth * _Absorb * (1.6 - tint * 2.2));   // 紅先被吃掉 → 越深越綠
+                half3 colour = bed * absorb * lerp(half3(.82, .97, .84), tint * 3, saturate(depth * .6)) + _Deep.rgb * (1 - absorb) * .9;   // 12/21 清水也帶一點綠
                 Light sun = GetMainLight();
+                half3 refl = lerp(_Sky.rgb, GlossyEnvironmentReflection(reflect(-view, n), i.positionWS, .15, 1), .2);   // 天空是藍的，Blender 映的是岸邊綠樹
+                colour = lerp(colour, refl, saturate(fresnel * .7 + .03));
                 float3 hv = normalize(sun.direction + view);
-                colour += sun.color * pow(saturate(dot(n, hv)), _Gloss) * 1.4;
-                colour *= lerp(0.8, 1, saturate(dot(n, sun.direction)));
-                float alpha = saturate(_Alpha + fresnel * 0.15);
+                colour += sun.color * pow(saturate(dot(n, hv)), _Gloss) * .45;   // 12/21 原 1.4 太刺眼
                 colour = MixFog(colour, i.fogCoord);
-                return half4(colour, alpha);
+                return half4(colour, 1);
             }
             ENDHLSL
         }
