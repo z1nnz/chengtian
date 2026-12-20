@@ -26,3 +26,4 @@
 12. 12/21 外圍大樹和稻田：大樹樹幹（A1P_FW_*_Wood）原本用牆石調色（發白）→ `A1_VertexColour_TreeWood.mat` 壓暗；樹葉（鏤空貼圖）天光 ×0.55（A1Lit `_AmbMul`），樹冠裡面暗、受光面亮。稻子單獨材質 `_Rice.mat`（A1Scatter `kindMaterials`），淡米金色。
 13. 12/21 溪水改成真的水（A1Water）：讀畫面顏色和深度，看穿到溪底、跟著波紋扭動、越深越綠。要開 URP 的 Depth/Opaque Texture，Renderer 的 Copy Depth 要設「畫完不透明物」（原本設在畫完透明物之後，水讀不到）。溪底鵝卵石是批次畫的（A1Scatter）、不寫進深度，所以深度最多算 0.5 m。
 14. 12/21 樹葉：A1Lit `_Trans` 背光透亮（鏤空葉片 0.9、大樟樹 0.72）。鏤空葉片貼圖開 `mipMapsPreserveCoverage`（遠處縮小時透明邊被平均掉 → 葉子被裁掉，遠處樹林變稀）。
+15. 12/21 稻田：稻子透光（`_Trans` 0.7，逆光才看得到）；A1Scatter `kindFar`（稻子距離 ÷3，高空也畫）和 `kindWiden`（遠處簡化版橫向放寬 1.8 倍，細莖從上往下看才不會透出泥土）。

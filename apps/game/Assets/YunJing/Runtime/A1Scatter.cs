@@ -21,6 +21,9 @@ namespace YunJing
         public Material material;
         public Material[] kindMaterials;   // 12/21 個別種類自己的材質（稻子另外調色）；沒有就用 material
         public float fullDist = 120f, halfDist = 250f, maxDist = 450f;
+        public float[] kindFar;
+        public float[] kindWiden;   // 12/21 遠處（簡化版）橫向放寬倍數：細莖的稻子從上往下看會透出泥土
+        Mesh[] wide;   // 12/21 個別種類畫得更遠（稻田從高空看原本是光禿禿的土）；距離除以這個數
         public ShadowCastingMode shadows = ShadowCastingMode.On;
 
         const float Cell = 50f;
@@ -42,6 +45,20 @@ namespace YunJing
 
         public void Load()
         {
+            wide = null;
+            if (kindWiden != null && meshes != null)
+            {
+                wide = new Mesh[meshes.Length];
+                for (int k = 0; k < meshes.Length && k < kindWiden.Length; k++)
+                {
+                    if (meshes[k] == null || kindWiden[k] <= 1f) continue;
+                    var src = meshes[k]; var m = Instantiate(src); var b = src.bounds.size;
+                    int up = b.y >= b.x && b.y >= b.z ? 1 : b.z >= b.x ? 2 : 0;   // 最長的軸＝高度，不放寬
+                    var v = m.vertices; var c = src.bounds.center;
+                    for (int i = 0; i < v.Length; i++) for (int a2 = 0; a2 < 3; a2++) if (a2 != up) v[i][a2] = c[a2] + (v[i][a2] - c[a2]) * kindWiden[k];
+                    m.vertices = v; m.RecalculateBounds(); wide[k] = m;
+                }
+            }
             groups = new List<Group>(); InstanceCount = 0;
             if (data == null || meshes == null) return;
             using (var r = new BinaryReader(new MemoryStream(data.bytes)))
@@ -90,11 +107,13 @@ namespace YunJing
             foreach (var g in groups)
             {
                 float d = Vector3.Distance(cp, g.centre) - Cell * .7f;
+                if (kindFar != null && g.kind < kindFar.Length && kindFar[g.kind] > 0) d /= kindFar[g.kind];
                 if (d > maxDist) continue;
                 float frac = d < fullDist ? 1f : d < halfDist ? .5f : .25f;
                 int want = Mathf.CeilToInt(g.count * frac);
                 var mesh = d < hiDist && meshesHi != null && g.kind < meshesHi.Length && meshesHi[g.kind] != null ? meshesHi[g.kind] : meshes[g.kind];
                 bool hiUsed = mesh != meshes[g.kind];
+                if (!hiUsed && wide != null && g.kind < wide.Length && wide[g.kind] != null) mesh = wide[g.kind];
                 var sh = hiUsed && hiNoShadow != null && g.kind < hiNoShadow.Length && hiNoShadow[g.kind] ? ShadowCastingMode.Off : shadows;
                 for (int c = 0; c < g.mats.Count && want > 0; c++)
                 {

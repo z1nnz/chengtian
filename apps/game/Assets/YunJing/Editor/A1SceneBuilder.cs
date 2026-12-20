@@ -46,7 +46,7 @@ namespace YunJing.Editor
         static readonly System.Text.RegularExpressions.Regex VegRx = new System.Text.RegularExpressions.Regex(@"_d(_LOD\d)?\.fbx$|_d$|crown|leaf|leaves|grass|fern|flower|weed|moss|shrub|bush|hedge|bamboo|clover|herb|reed|plant|vine|ivy|crop|rice|tuft|clump|TR\d", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         const float CrownAOGain = 6f;
         const float BambooAOMin = .3f;
-        const float RiceSat = 1.1f, RiceExp = .6f, RiceWarm = .12f;   // v1 .7/.3 變灰銀色   // 12/21 稻子太黃太鮮（Blender 淡米金 164/151/88）
+        const float RiceSat = 1.1f, RiceExp = .6f, RiceWarm = .12f, RiceTrans = .7f;   // v1 .7/.3 變灰銀色   // 12/21 稻子太黃太鮮（Blender 淡米金 164/151/88）
         const float LeafExp = -.25f, LeafSat = 1f, LeafAmb = .55f, LeafTrans = .9f, WoodExp = -.45f, WoodSat = 1f, WoodAmb = .7f;   // 12/21 樹葉（貼圖鏤空）：比 Blender 暗又太綠（71/98/40 vs 94/116/64）；原 -.85/.95
         const float AmbientScale = .87f, SunIntensity = 2.6f;   // v1 .78/2.2 太暗（41/103/155）   // 12/20 影子比 Blender 亮（最暗一成 59 vs 47）、亮部不夠（168 vs 176）→ 天光減、太陽加
         const float CrownSat = 1.15f, CrownWarm = .05f; static readonly Vector4 CrownTint = new Vector4(1.3f, .92f, .75f, 1f);   // v2：1.35 變純綠 → 往黃橄欖偏（Blender 紅≈綠）   // 12/20 樹冠葉子比 Blender 偏藍、不夠飽和（藍 56 vs 27）   // 12/20 竹林最下面的亮度（Blender 竹林裡面最暗約一半）
@@ -233,9 +233,9 @@ namespace YunJing.Editor
                 var sct = sgo.AddComponent<A1Scatter>(); sct.data = scatData; sct.meshes = ms; sct.meshesHi = mh; sct.hiNoShadow = noSh; 
                 var riceMat = AssetDatabase.LoadAssetAtPath<Material>(MatPath.Replace(".mat", "_Rice.mat"));
                 if (riceMat == null) { riceMat = new Material(scatMat); AssetDatabase.CreateAsset(riceMat, MatPath.Replace(".mat", "_Rice.mat")); }
-                riceMat.CopyPropertiesFromMaterial(scatMat); riceMat.SetFloat("_GSat", RiceSat); riceMat.SetFloat("_GExp", RiceExp); riceMat.SetFloat("_GWarm", RiceWarm); EditorUtility.SetDirty(riceMat);
+                riceMat.CopyPropertiesFromMaterial(scatMat); riceMat.SetFloat("_GSat", RiceSat); riceMat.SetFloat("_GExp", RiceExp); riceMat.SetFloat("_GWarm", RiceWarm); riceMat.SetFloat("_Trans", RiceTrans); EditorUtility.SetDirty(riceMat);
                 var kms = new Material[names.Count]; for (int k = 0; k < names.Count; k++) if (names[k].Contains("Rice")) kms[k] = riceMat;
-                sct.kindMaterials = kms; sct.locals = ls; sct.material = scatMat; sct.Load();
+                sct.kindMaterials = kms; var kf = new float[names.Count]; for (int k = 0; k < names.Count; k++) if (names[k].Contains("Rice")) kf[k] = 3f; sct.kindFar = kf; var kw = new float[names.Count]; for (int k = 0; k < names.Count; k++) if (names[k].Contains("Rice")) kw[k] = 1.8f; sct.kindWiden = kw; sct.locals = ls; sct.material = scatMat; sct.Load();
                 Debug.Log($"A1_SCATTER kinds={names.Count} hi={nhi} inst={sct.InstanceCount}");
             }
 
