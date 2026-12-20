@@ -87,7 +87,7 @@ namespace YunJing.Editor
             if (m == null) { m = new Material(Shader.Find("YunJing/A1Water")); AssetDatabase.CreateAsset(m, mp); }
             // 12/21 溪水：太不透明、偏青藍（Blender 清、偏暗綠、看得到底下石頭）
             m.SetColor("_Shallow", new Color(.20f, .29f, .20f)); m.SetColor("_Deep", new Color(.07f, .13f, .09f));
-            m.SetColor("_Sky", new Color(.50f, .60f, .52f)); m.SetFloat("_Alpha", .5f); EditorUtility.SetDirty(m);
+            m.SetColor("_Sky", new Color(.36f, .48f, .36f)); m.SetColor("_Deep", new Color(.05f, .16f, .12f)); m.SetFloat("_Absorb", .8f); m.SetFloat("_Refract", .035f); EditorUtility.SetDirty(m);
             return m;
         }
 
@@ -101,6 +101,7 @@ namespace YunJing.Editor
                 var so = new SerializedObject(urp);
                 void F(string k, float v) { var p = so.FindProperty(k); if (p != null) p.floatValue = v; else Debug.LogWarning("A1_RS missing " + k); }
                 void I(string k, int v) { var p = so.FindProperty(k); if (p != null) p.intValue = v; else Debug.LogWarning("A1_RS missing " + k); }
+                I("m_RequireDepthTexture", 1); I("m_RequireOpaqueTexture", 1); I("m_OpaqueDownsampling", 0);   // 12/21 溪水折射、深淺要用
                 void B(string k, bool v) { var p = so.FindProperty(k); if (p != null) p.boolValue = v; else Debug.LogWarning("A1_RS missing " + k); }
                 F("m_ShadowDistance", 250); I("m_ShadowCascadeCount", 4); I("m_MainLightShadowmapResolution", 4096);
                 B("m_SoftShadowsSupported", true); I("m_SoftShadowQuality", 3);
@@ -108,6 +109,7 @@ namespace YunJing.Editor
                 so.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(urp);
             }
             var rd = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/YunJing/Generated/Renderer.asset");
+            if (rd != null) { var so0 = new SerializedObject(rd); var cdm = so0.FindProperty("m_CopyDepthMode"); if (cdm != null) { cdm.intValue = 0; so0.ApplyModifiedPropertiesWithoutUndo(); } }   // 12/21 深度在畫水之前就準備好（原本 1＝畫完透明物才複製 → 水讀不到溪底）
             var t = Type.GetType("UnityEngine.Rendering.Universal.ScreenSpaceAmbientOcclusion, Unity.RenderPipelines.Universal.Runtime");
             if (rd != null && t != null)
             {
