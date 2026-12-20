@@ -24,6 +24,8 @@ Shader "YunJing/A1Lit"
         _TriRow2 ("Unity world -> object row 2", Vector) = (0, 1, 0, 0)
         [Toggle(_TILE)] _Tile ("Tiled bark on own UV (V6 arch)", Float) = 0
         _AOStr ("Baked AO strength", Range(0, 1)) = 1
+        _VegAO ("Vertex alpha = sky visibility (crown)", Float) = 0
+        _AOGain ("Sky visibility gain", Float) = 6
         _Wet ("Puddle reflection strength", Range(0, 2)) = 1
         // 11/28 D2 調色（Unity 專案沒開後製；改全隊的渲染設定要先問 → 先在 D2 自己的 shader 做）；_Grade = 0 回到沒調色
         _Grade ("D2 grade on", Float) = 1
@@ -57,7 +59,7 @@ Shader "YunJing/A1Lit"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             CBUFFER_START(UnityPerMaterial)
-                half4 _Tint; half _Wrap; half _Smooth; half _BumpScale; float4 _MainTex_ST; float4 _TriScale; half _TriBlend; float4 _BarkMean; half _BarkLift; float4 _TriRow0; float4 _TriRow1; float4 _TriRow2; float _Dbg; half _AOStr; half _Wet; half _Grade; half _GExp; half _GCon; half _GSat; half _GWarm; half _Cutoff; half _GAgx;
+                half4 _Tint; half _Wrap; half _Smooth; half _BumpScale; float4 _MainTex_ST; float4 _TriScale; half _TriBlend; float4 _BarkMean; half _BarkLift; float4 _TriRow0; float4 _TriRow1; float4 _TriRow2; float _Dbg; half _AOStr; half _Wet; half _Grade; half _GExp; half _GCon; half _GSat; half _GWarm; half _Cutoff; half _GAgx; half _VegAO; half _AOGain;
             CBUFFER_END
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
@@ -190,6 +192,7 @@ Shader "YunJing/A1Lit"
                     #endif
                     albedo *= _Tint.rgb;
                     rough = i.colour.a;   // alpha = Blender 的粗糙度（舊匯出沒有 → 1）
+                    if (_VegAO > .5) { ao = lerp(.15, 1, saturate(i.colour.a * i.colour.a * _AOGain)); rough = 1; }   // 12/20 大樟樹：alpha = √天空可見度（Blender 樹冠裡面、下面被擋住天光 → 暗）
                     float3 n = nWS * (front ? 1 : -1);
                 #endif
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
@@ -255,7 +258,7 @@ Shader "YunJing/A1Lit"
             struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; };
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             CBUFFER_START(UnityPerMaterial)
-                half4 _Tint; half _Wrap; half _Smooth; half _BumpScale; float4 _MainTex_ST; float4 _TriScale; half _TriBlend; float4 _BarkMean; half _BarkLift; float4 _TriRow0; float4 _TriRow1; float4 _TriRow2; float _Dbg; half _AOStr; half _Wet; half _Grade; half _GExp; half _GCon; half _GSat; half _GWarm; half _Cutoff; half _GAgx;
+                half4 _Tint; half _Wrap; half _Smooth; half _BumpScale; float4 _MainTex_ST; float4 _TriScale; half _TriBlend; float4 _BarkMean; half _BarkLift; float4 _TriRow0; float4 _TriRow1; float4 _TriRow2; float _Dbg; half _AOStr; half _Wet; half _Grade; half _GExp; half _GCon; half _GSat; half _GWarm; half _Cutoff; half _GAgx; half _VegAO; half _AOGain;
             CBUFFER_END
             Varyings vert(Attributes v)
             {
@@ -295,7 +298,7 @@ Shader "YunJing/A1Lit"
             struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; };
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             CBUFFER_START(UnityPerMaterial)
-                half4 _Tint; half _Wrap; half _Smooth; half _BumpScale; float4 _MainTex_ST; float4 _TriScale; half _TriBlend; float4 _BarkMean; half _BarkLift; float4 _TriRow0; float4 _TriRow1; float4 _TriRow2; float _Dbg; half _AOStr; half _Wet; half _Grade; half _GExp; half _GCon; half _GSat; half _GWarm; half _Cutoff; half _GAgx;
+                half4 _Tint; half _Wrap; half _Smooth; half _BumpScale; float4 _MainTex_ST; float4 _TriScale; half _TriBlend; float4 _BarkMean; half _BarkLift; float4 _TriRow0; float4 _TriRow1; float4 _TriRow2; float _Dbg; half _AOStr; half _Wet; half _Grade; half _GExp; half _GCon; half _GSat; half _GWarm; half _Cutoff; half _GAgx; half _VegAO; half _AOGain;
             CBUFFER_END
             Varyings vert(Attributes v) { Varyings o; UNITY_SETUP_INSTANCE_ID(v); o.uv = v.uv; o.positionCS = TransformObjectToHClip(v.positionOS.xyz); return o; }
             half4 frag(Varyings i) : SV_Target

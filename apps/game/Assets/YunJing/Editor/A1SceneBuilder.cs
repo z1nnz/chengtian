@@ -44,6 +44,7 @@ namespace YunJing.Editor
 
         // 12/19 Blender 用 AgX 算圖會把顏色壓淡；Unity 沒有 → 石板、屋瓦偏橘。A1 材質飽和度調低、不加暖
         static readonly System.Text.RegularExpressions.Regex VegRx = new System.Text.RegularExpressions.Regex(@"_d(_LOD\d)?\.fbx$|_d$|crown|leaf|leaves|grass|fern|flower|weed|moss|shrub|bush|hedge|bamboo|clover|herb|reed|plant|vine|ivy|crop|rice|tuft|clump|TR\d", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        const float CrownAOGain = 6f;
         static bool IsVeg(string n) => !string.IsNullOrEmpty(n) && VegRx.IsMatch(n);
         static void A1Grade(Material m) { m.SetFloat("_GSat", 1.35f); m.SetFloat("_GWarm", 0f); m.SetFloat("_GExp", .1f); m.SetFloat("_GCon", 1.3f); m.SetFloat("_GAgx", 1f); }   // 12/20 v2：量過 Blender vs Unity（亮度 .51/.60、對比 .22/.17、飽和 .31/.14）→ 暗 .4 檔、對比、飽和拉回   // 12/20：加 AgX（跟 Blender 一樣收亮部）   // 12/19 v7：整體比 Blender 暗約三成（石板 131 vs 175）→ 曝光 +.25 → +.5
 
@@ -143,6 +144,10 @@ namespace YunJing.Editor
             var vegMat = AssetDatabase.LoadAssetAtPath<Material>(MatPath.Replace(".mat", "_Veg.mat"));
             if (vegMat == null) { vegMat = new Material(mat); AssetDatabase.CreateAsset(vegMat, MatPath.Replace(".mat", "_Veg.mat")); }
             vegMat.CopyPropertiesFromMaterial(mat); vegMat.SetFloat("_GExp", -.55f); vegMat.SetFloat("_GSat", .9f); vegMat.SetFloat("_GWarm", .04f);
+            // 12/20：大樟樹樹冠 — 頂點 alpha 是天空可見度，只壓暗天光（太陽照到的外層照樣亮）
+            var crownMat = AssetDatabase.LoadAssetAtPath<Material>(MatPath.Replace(".mat", "_Crown.mat"));
+            if (crownMat == null) { crownMat = new Material(vegMat); AssetDatabase.CreateAsset(crownMat, MatPath.Replace(".mat", "_Crown.mat")); }
+            crownMat.CopyPropertiesFromMaterial(vegMat); crownMat.SetFloat("_VegAO", 1); crownMat.SetFloat("_AOGain", CrownAOGain); crownMat.SetFloat("_AOStr", 1); EditorUtility.SetDirty(crownMat);
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var root = new GameObject("A1_QingxiVillage").transform;
@@ -153,7 +158,7 @@ namespace YunJing.Editor
             float[] ch = { .30f, .07f, .004f };
             foreach (var c in layout.cells)
             {
-                var m = c.water == 1 ? WaterMat() : TexMat(c.albedo, IsVeg(c.fbx) ? vegMat : mat, c.cut == 1, c.normal);
+                var m = c.water == 1 ? WaterMat() : c.fbx.StartsWith("A1B_CrownLeaves") ? crownMat : TexMat(c.albedo, IsVeg(c.fbx) ? vegMat : mat, c.cut == 1, c.normal);
                 var files = c.lods != null && c.lods.Length > 0 ? c.lods : new[] { c.fbx };
                 var hold = new GameObject(Path.GetFileNameWithoutExtension(c.fbx)).transform; hold.SetParent(cells, false);
                 var la = new List<LOD>();
