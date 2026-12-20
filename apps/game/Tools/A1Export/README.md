@@ -21,3 +21,4 @@
 7. 12/20 竹林：竹竿原本用牆石的調色（又亮又鮮的黃綠）→ 改用植物調色；A1Lit `_HAO` 依高度壓暗（竹林裡互相遮光，地面 30%，`BambooAOMin`），竹葉用 `A1_VertexColour_Bamboo.mat`。
 8. 12/20 稻田：稻子減到 140 面只剩幾根（看起來稀、偏綠）→ `scat_inst.py` 另存完整網格 `A1K_*_HI.fbx`（最多 1500 面），A1Scatter 25 m 內用完整網格（`hiDist`）。所有種類都用。
 9. 12/20 近處的草：完整網格轉顏色時抓到簡化網格裡沒用到的點（顏色 0）→ 一片黑。`scat_inst.py` 已修；`hi_recolour.py` 可以不重匯出、直接從簡化 FBX 重轉顏色。葉子類完整網格不投影（`hiNoShadow`）。
+10. 12/20 大樟樹葉色：Unity 偏藍、不飽和 → 樹冠材質 `CrownSat`、`CrownWarm`、`CrownTint`（往黃橄欖偏；Blender 葉子紅≈綠）。
