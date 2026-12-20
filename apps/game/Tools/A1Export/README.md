@@ -25,3 +25,4 @@
 11. 12/20 亮度和影子：中間亮度跟 Blender 一樣，但影子太亮、亮部不夠（12 個鏡頭最暗一成／中間／最亮一成 59/122/168 vs Blender 47/121/176）→ 天光 ×0.87（`AmbientScale`）、太陽 2.6（`SunIntensity`）、整體 ×1.1（`GradeTint`）→ 52/118/169。
 12. 12/21 外圍大樹和稻田：大樹樹幹（A1P_FW_*_Wood）原本用牆石調色（發白）→ `A1_VertexColour_TreeWood.mat` 壓暗；樹葉（鏤空貼圖）天光 ×0.55（A1Lit `_AmbMul`），樹冠裡面暗、受光面亮。稻子單獨材質 `_Rice.mat`（A1Scatter `kindMaterials`），淡米金色。
 13. 12/21 溪水改成真的水（A1Water）：讀畫面顏色和深度，看穿到溪底、跟著波紋扭動、越深越綠。要開 URP 的 Depth/Opaque Texture，Renderer 的 Copy Depth 要設「畫完不透明物」（原本設在畫完透明物之後，水讀不到）。溪底鵝卵石是批次畫的（A1Scatter）、不寫進深度，所以深度最多算 0.5 m。
+14. 12/21 樹葉：A1Lit `_Trans` 背光透亮（鏤空葉片 0.9、大樟樹 0.72）。鏤空葉片貼圖開 `mipMapsPreserveCoverage`（遠處縮小時透明邊被平均掉 → 葉子被裁掉，遠處樹林變稀）。
