@@ -46,7 +46,8 @@ namespace YunJing.Editor
         static readonly System.Text.RegularExpressions.Regex VegRx = new System.Text.RegularExpressions.Regex(@"_d(_LOD\d)?\.fbx$|_d$|crown|leaf|leaves|grass|fern|flower|weed|moss|shrub|bush|hedge|bamboo|clover|herb|reed|plant|vine|ivy|crop|rice|tuft|clump|TR\d", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         const float CrownAOGain = 6f;
         static bool IsVeg(string n) => !string.IsNullOrEmpty(n) && VegRx.IsMatch(n);
-        static void A1Grade(Material m) { m.SetFloat("_GSat", 1.35f); m.SetFloat("_GWarm", 0f); m.SetFloat("_GExp", .1f); m.SetFloat("_GCon", 1.3f); m.SetFloat("_GAgx", 1f); }   // 12/20 v2：量過 Blender vs Unity（亮度 .51/.60、對比 .22/.17、飽和 .31/.14）→ 暗 .4 檔、對比、飽和拉回   // 12/20：加 AgX（跟 Blender 一樣收亮部）   // 12/19 v7：整體比 Blender 暗約三成（石板 131 vs 175）→ 曝光 +.25 → +.5
+        static readonly Vector4 GradeTint = new Vector4(1f, .88f, .86f, 1f);   // 12/20 白平衡：12 個鏡頭量 Blender/Unity = R .95 G .89 B .88 → 綠藍壓下（線性空間）
+        static void A1Grade(Material m) { m.SetFloat("_GSat", 1.35f); m.SetFloat("_GWarm", 0f); m.SetFloat("_GExp", .1f); m.SetFloat("_GCon", 1.3f); m.SetFloat("_GAgx", 1f); m.SetVector("_GTint", GradeTint); }   // 12/20 v2：量過 Blender vs Unity（亮度 .51/.60、對比 .22/.17、飽和 .31/.14）→ 暗 .4 檔、對比、飽和拉回   // 12/20：加 AgX（跟 Blender 一樣收亮部）   // 12/19 v7：整體比 Blender 暗約三成（石板 131 vs 175）→ 曝光 +.25 → +.5
 
         static Material TexMat(string albedo, Material fallback, bool cut = false, string normal = null)
         {
@@ -156,8 +157,11 @@ namespace YunJing.Editor
             long cellTris = 0;
             var cells = new GameObject("Cells").transform; cells.SetParent(root, false);
             float[] ch = { .30f, .07f, .004f };
+            var scatPath = Root + "/A1_scatter.bytes";
+            var scatData = AssetDatabase.LoadAssetAtPath<TextAsset>(scatPath);
             foreach (var c in layout.cells)
             {
+                if (scatData != null && c.fbx.StartsWith("A1S_")) continue;   // 12/20 地上撒的東西改用 instancing（A1Scatter）
                 var m = c.water == 1 ? WaterMat() : c.fbx.StartsWith("A1B_CrownLeaves") ? crownMat : TexMat(c.albedo, IsVeg(c.fbx) ? vegMat : mat, c.cut == 1, c.normal);
                 var files = c.lods != null && c.lods.Length > 0 ? c.lods : new[] { c.fbx };
                 var hold = new GameObject(Path.GetFileNameWithoutExtension(c.fbx)).transform; hold.SetParent(cells, false);
@@ -169,6 +173,34 @@ namespace YunJing.Editor
                     if (rs.Count > 0) la.Add(new LOD(ch[Mathf.Min(li, ch.Length - 1)], rs.ToArray()));
                 }
                 if (la.Count > 1) { var lg = hold.gameObject.AddComponent<LODGroup>(); lg.SetLODs(la.ToArray()); lg.RecalculateBounds(); }
+            }
+
+            // 12/20 地上撒的東西：每種一份網格 + GPU instancing
+            if (scatData != null)
+            {
+                var names = new List<string>();
+                using (var br = new BinaryReader(new MemoryStream(scatData.bytes)))
+                {
+                    br.ReadChars(4); br.ReadInt32(); int kinds = br.ReadInt32();
+                    for (int k = 0; k < kinds; k++)
+                    {
+                        int nb = br.ReadInt32(); names.Add(System.Text.Encoding.UTF8.GetString(br.ReadBytes(nb)));
+                        int cnt = br.ReadInt32(); br.BaseStream.Seek((long)cnt * 64, SeekOrigin.Current);
+                    }
+                }
+                var scatMat = AssetDatabase.LoadAssetAtPath<Material>(MatPath.Replace(".mat", "_Scatter.mat"));
+                if (scatMat == null) { scatMat = new Material(mat); AssetDatabase.CreateAsset(scatMat, MatPath.Replace(".mat", "_Scatter.mat")); }
+                scatMat.CopyPropertiesFromMaterial(mat); scatMat.EnableKeyword("_SCATTER"); scatMat.enableInstancing = true; EditorUtility.SetDirty(scatMat);
+                var ms = new Mesh[names.Count]; var ls = new Matrix4x4[names.Count];
+                for (int k = 0; k < names.Count; k++)
+                {
+                    var parts = Meshes(names[k]);
+                    if (parts.Count > 0) { ms[k] = parts[0].mesh; ls[k] = parts[0].local; }
+                    if (parts.Count > 1) Debug.LogWarning("A1 scatter kind has several meshes " + names[k]);
+                }
+                var sgo = new GameObject("Scatter"); sgo.transform.SetParent(root, false);
+                var sct = sgo.AddComponent<A1Scatter>(); sct.data = scatData; sct.meshes = ms; sct.locals = ls; sct.material = scatMat; sct.Load();
+                Debug.Log($"A1_SCATTER kinds={names.Count} inst={sct.InstanceCount}");
             }
 
             // 原型：每種三級

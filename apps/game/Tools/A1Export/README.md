@@ -7,10 +7,14 @@
 1. Blender（村子 l57）跑匯出：`blender -b A1_village_l57.blend -P village_zones.py -- uexp exp_out=<資料夾>`
    - 村子裡的東西（房子、牆、地面、攤子）每樣烘自己的清楚貼圖＋凹凸（每公尺 96 像素），植物用頂點色。
    - 只重做村子附近：`exp_only=<格子> skiphuge`（遠山不重做）。
-2. 檔案和 A1_layout.json 放進 `Assets/YunJing/Models/A1/`（16 GB，不進 git，各自在電腦上產生）。
+2. 檔案和 A1_layout.json 放進 `Assets/YunJing/Models/A1/`（約 7 GB，不進 git，各自在電腦上產生）。
 3. Unity：`YunJing.Editor.A1SceneBuilder.BuildAndCapture` 建場景、拍對照圖到 `Captures/A1/`。
    - 著色器 A1Lit：AgX 色調（跟 Blender 一樣）、陰影 250 m、角落陰影（SSAO）。植物另用 `_Veg` 材質（深橄欖綠）。
 4. 12/20 大樟樹（Unity 裡又亮又平、樹幹灰白）：Blender 樹冠擋住天光，Unity 天光均勻。
    - `crown_fix.py`：樹冠重匯出；減面時保留葉形（拿掉整片葉子、留下的放大補覆蓋）；每片葉子算「看得到多少天空」存進頂點 alpha。A1Lit `_VegAO` 只用它壓暗天光，太陽照到的外層照樣亮（`A1_VertexColour_Crown.mat`，增益 `CrownAOGain`）。
    - `trunk_ao.py`、`cell_ao.py`：樹幹和樹下四格（-1_-1、0_-1、-1_0、0_0）的貼圖烘 AO（連樹冠一起擋），存成底色 PNG 的 alpha；`apply_cellao.py` 複製進 Unity、layout 改成 .png。
    - `remap_ao.py <下限>`：不用重烘，直接調暗的程度（現在 0.5）。
+5. 12/20 顏色：Unity 整體比 Blender 偏綠偏藍（12 個鏡頭量 R .95 G .89 B .88）→ A1Lit 加 `_GTint` 白平衡，A1SceneBuilder `GradeTint`（1, .88, .86）。
+6. 12/20 地上撒的東西（草、碎石、溪石、稻子，59.5 萬個）改成 GPU instancing：11 GB → 39 MB。
+   - `scat_inst.py`（Blender）：每種一份網格 `A1K_*.fbx`，每一個的位置＋顏色深淺寫進 `A1_scatter.bytes`。顏色照舊整格烘頂點色，再拆成每種的平均色＋每一個的倍率。
+   - Unity `Runtime/A1Scatter.cs` 畫（120 m 內全畫、250 m 內一半、450 m 外不畫）；A1Lit `_SCATTER` 讀每一個的顏色。有 `A1_scatter.bytes` 時舊的 `A1S_*` 格子會跳過。
