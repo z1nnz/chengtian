@@ -36,6 +36,7 @@ Shader "YunJing/A1Lit"
         _GAgx ("Grade AgX tonemap", Float) = 0
         _GTint ("Grade white balance", Vector) = (1,1,1,1)
         _HAO ("Height AO on", Float) = 0
+        _AmbMul ("Sky light multiplier", Float) = 1
         _HAOTop ("Height AO top (object m)", Float) = 8
         _HAOMin ("Height AO at ground", Float) = .3
     }
@@ -64,7 +65,7 @@ Shader "YunJing/A1Lit"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             CBUFFER_START(UnityPerMaterial)
-                half4 _Tint; half _Wrap; half _Smooth; half _BumpScale; float4 _MainTex_ST; float4 _TriScale; half _TriBlend; float4 _BarkMean; half _BarkLift; float4 _TriRow0; float4 _TriRow1; float4 _TriRow2; float _Dbg; half _AOStr; half _Wet; half _Grade; half _GExp; half _GCon; half _GSat; half _GWarm; half _Cutoff; half _GAgx; half _VegAO; half _AOGain; float4 _GTint; half _HAO; half _HAOTop; half _HAOMin;
+                half4 _Tint; half _Wrap; half _Smooth; half _BumpScale; float4 _MainTex_ST; float4 _TriScale; half _TriBlend; float4 _BarkMean; half _BarkLift; float4 _TriRow0; float4 _TriRow1; float4 _TriRow2; float _Dbg; half _AOStr; half _Wet; half _Grade; half _GExp; half _GCon; half _GSat; half _GWarm; half _Cutoff; half _GAgx; half _VegAO; half _AOGain; float4 _GTint; half _HAO; half _HAOTop; half _HAOMin; half _AmbMul;
             CBUFFER_END
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
@@ -221,7 +222,7 @@ Shader "YunJing/A1Lit"
                     AmbientOcclusionFactor aof = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(i.positionCS));
                     ssD = aof.directAmbientOcclusion; ssI = aof.indirectAmbientOcclusion;
                 #endif
-                half3 lit = albedo * (sun.color * ndl * sun.shadowAttenuation * lerp(1, ao, .5) * ssD + SampleSH(n) * ao * ssI) + sun.color * spec * sun.shadowAttenuation * ssD;
+                half3 lit = albedo * (sun.color * ndl * sun.shadowAttenuation * lerp(1, ao, .5) * ssD + SampleSH(n) * ao * ssI * _AmbMul) + sun.color * spec * sun.shadowAttenuation * ssD;
                 // 11/28 積水、坑裡的水：粗糙度低的地方反射天空（陰天的天光色）＋太陽高光；Fresnel 讓斜看更亮
                 half wet = saturate((.2 - rough) / .12) * _Wet;   // 11/28 v5b：.3 時路上整片灰 → 只留真正的水窪（Blender 水窪粗糙度很低）   // 11/28 v5：.55 太寬，整條路變鏡子 → 只有真的積水（粗糙度 < .3）
                 if (wet > 0)
@@ -271,7 +272,7 @@ Shader "YunJing/A1Lit"
             struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; };
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             CBUFFER_START(UnityPerMaterial)
-                half4 _Tint; half _Wrap; half _Smooth; half _BumpScale; float4 _MainTex_ST; float4 _TriScale; half _TriBlend; float4 _BarkMean; half _BarkLift; float4 _TriRow0; float4 _TriRow1; float4 _TriRow2; float _Dbg; half _AOStr; half _Wet; half _Grade; half _GExp; half _GCon; half _GSat; half _GWarm; half _Cutoff; half _GAgx; half _VegAO; half _AOGain; float4 _GTint; half _HAO; half _HAOTop; half _HAOMin;
+                half4 _Tint; half _Wrap; half _Smooth; half _BumpScale; float4 _MainTex_ST; float4 _TriScale; half _TriBlend; float4 _BarkMean; half _BarkLift; float4 _TriRow0; float4 _TriRow1; float4 _TriRow2; float _Dbg; half _AOStr; half _Wet; half _Grade; half _GExp; half _GCon; half _GSat; half _GWarm; half _Cutoff; half _GAgx; half _VegAO; half _AOGain; float4 _GTint; half _HAO; half _HAOTop; half _HAOMin; half _AmbMul;
             CBUFFER_END
             Varyings vert(Attributes v)
             {
@@ -311,7 +312,7 @@ Shader "YunJing/A1Lit"
             struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; };
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             CBUFFER_START(UnityPerMaterial)
-                half4 _Tint; half _Wrap; half _Smooth; half _BumpScale; float4 _MainTex_ST; float4 _TriScale; half _TriBlend; float4 _BarkMean; half _BarkLift; float4 _TriRow0; float4 _TriRow1; float4 _TriRow2; float _Dbg; half _AOStr; half _Wet; half _Grade; half _GExp; half _GCon; half _GSat; half _GWarm; half _Cutoff; half _GAgx; half _VegAO; half _AOGain; float4 _GTint; half _HAO; half _HAOTop; half _HAOMin;
+                half4 _Tint; half _Wrap; half _Smooth; half _BumpScale; float4 _MainTex_ST; float4 _TriScale; half _TriBlend; float4 _BarkMean; half _BarkLift; float4 _TriRow0; float4 _TriRow1; float4 _TriRow2; float _Dbg; half _AOStr; half _Wet; half _Grade; half _GExp; half _GCon; half _GSat; half _GWarm; half _Cutoff; half _GAgx; half _VegAO; half _AOGain; float4 _GTint; half _HAO; half _HAOTop; half _HAOMin; half _AmbMul;
             CBUFFER_END
             Varyings vert(Attributes v) { Varyings o; UNITY_SETUP_INSTANCE_ID(v); o.uv = v.uv; o.positionCS = TransformObjectToHClip(v.positionOS.xyz); return o; }
             half4 frag(Varyings i) : SV_Target
