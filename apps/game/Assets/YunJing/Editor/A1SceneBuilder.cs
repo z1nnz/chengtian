@@ -235,7 +235,7 @@ namespace YunJing.Editor
                 if (riceMat == null) { riceMat = new Material(scatMat); AssetDatabase.CreateAsset(riceMat, MatPath.Replace(".mat", "_Rice.mat")); }
                 riceMat.CopyPropertiesFromMaterial(scatMat); riceMat.SetFloat("_GSat", RiceSat); riceMat.SetFloat("_GExp", RiceExp); riceMat.SetFloat("_GWarm", RiceWarm); riceMat.SetFloat("_Trans", RiceTrans); EditorUtility.SetDirty(riceMat);
                 var kms = new Material[names.Count]; for (int k = 0; k < names.Count; k++) if (names[k].Contains("Rice")) kms[k] = riceMat;
-                sct.kindMaterials = kms; var kf = new float[names.Count]; for (int k = 0; k < names.Count; k++) if (names[k].Contains("Rice")) kf[k] = 3f; sct.kindFar = kf; var kw = new float[names.Count]; for (int k = 0; k < names.Count; k++) if (names[k].Contains("Rice")) kw[k] = 1.8f; sct.kindWiden = kw; sct.locals = ls; sct.material = scatMat; sct.Load();
+                sct.kindMaterials = kms; var kf = new float[names.Count]; for (int k = 0; k < names.Count; k++) if (names[k].Contains("Rice")) kf[k] = 3f; sct.kindFar = kf; var kw = new float[names.Count]; for (int k = 0; k < names.Count; k++) if (names[k].Contains("Rice")) kw[k] = 1.8f; sct.kindWiden = kw; var kc = new float[names.Count]; for (int k = 0; k < names.Count; k++) if (names[k].Contains("Rice")) kc[k] = 1.5f; sct.kindCanopy = kc; sct.canopyMaterial = vegMat; sct.locals = ls; sct.material = scatMat; sct.Load();
                 Debug.Log($"A1_SCATTER kinds={names.Count} hi={nhi} inst={sct.InstanceCount}");
             }
 

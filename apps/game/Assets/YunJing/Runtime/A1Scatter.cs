@@ -23,7 +23,9 @@ namespace YunJing
         public float fullDist = 120f, halfDist = 250f, maxDist = 450f;
         public float[] kindFar;
         public float[] kindWiden;   // 12/21 遠處（簡化版）橫向放寬倍數：細莖的稻子從上往下看會透出泥土
-        Mesh[] wide;   // 12/21 個別種類畫得更遠（稻田從高空看原本是光禿禿的土）；距離除以這個數
+        Mesh[] wide;
+        public float[] kindCanopy;      // 12/21 遠處在稻子中間高度鋪一層稻草色的面（格子大小 m），高空看稻田才是整片金黃
+        public Material canopyMaterial; public Color canopyColour = new Color(.56f, .42f, .13f); public float canopyNear = 60f, canopyHeight = .45f;   // 12/21 個別種類畫得更遠（稻田從高空看原本是光禿禿的土）；距離除以這個數
         public ShadowCastingMode shadows = ShadowCastingMode.On;
 
         const float Cell = 50f;
@@ -31,7 +33,7 @@ namespace YunJing
 
         class Group
         {
-            public int kind; public Vector3 centre; public int count;
+            public int kind; public Vector3 centre; public int count; public Mesh canopy;
             public List<Matrix4x4[]> mats = new List<Matrix4x4[]>();
             public List<MaterialPropertyBlock> props = new List<MaterialPropertyBlock>();
         }
@@ -94,10 +96,34 @@ namespace YunJing
                             g.mats.Add(kv.Value.m.GetRange(s, c).ToArray());
                             var mp = new MaterialPropertyBlock(); mp.SetVectorArray(TintId, kv.Value.t.GetRange(s, c)); g.props.Add(mp);
                         }
+                        if (kindCanopy != null && k < kindCanopy.Length && kindCanopy[k] > 0) g.canopy = Canopy(kv.Value.m, kindCanopy[k]);
                         groups.Add(g); InstanceCount += g.count;
                     }
                 }
             }
+        }
+
+        Mesh Canopy(List<Matrix4x4> ms, float gs)
+        {
+            var cells = new Dictionary<Vector2Int, Vector2>();
+            foreach (var m in ms)
+            {
+                var p = (Vector3)m.GetColumn(3); float top = p.y + canopyHeight * ((Vector3)m.GetColumn(1)).magnitude;
+                var key = new Vector2Int(Mathf.FloorToInt(p.x / gs), Mathf.FloorToInt(p.z / gs));
+                cells.TryGetValue(key, out var a); cells[key] = new Vector2(a.x + top, a.y + 1);
+            }
+            var v = new List<Vector3>(); var tri = new List<int>(); var col = new List<Color>(); var nrm = new List<Vector3>();
+            foreach (var kv in cells)
+            {
+                float y = kv.Value.x / kv.Value.y, x0 = kv.Key.x * gs, z0 = kv.Key.y * gs; int b = v.Count;
+                v.Add(new Vector3(x0, y, z0)); v.Add(new Vector3(x0 + gs, y, z0)); v.Add(new Vector3(x0 + gs, y, z0 + gs)); v.Add(new Vector3(x0, y, z0 + gs));
+                float jit = .78f + .34f * Mathf.Abs(Mathf.Sin(kv.Key.x * 12.9898f + kv.Key.y * 78.233f) * 43758.5453f % 1f); var cc = canopyColour * jit; cc.a = 1;   // 每格一點深淺
+                for (int i = 0; i < 4; i++) { nrm.Add(Vector3.up); col.Add(cc); }
+                tri.Add(b); tri.Add(b + 2); tri.Add(b + 1); tri.Add(b); tri.Add(b + 3); tri.Add(b + 2);
+            }
+            var me = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            me.SetVertices(v); me.SetNormals(nrm); me.SetColors(col); me.SetTriangles(tri, 0); me.RecalculateBounds();
+            return me;
         }
 
         void Draw(ScriptableRenderContext ctx, Camera cam)
@@ -107,6 +133,7 @@ namespace YunJing
             foreach (var g in groups)
             {
                 float d = Vector3.Distance(cp, g.centre) - Cell * .7f;
+                if (g.canopy != null && canopyMaterial != null && d > canopyNear) Graphics.RenderMesh(new RenderParams(canopyMaterial) { shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true }, g.canopy, 0, Matrix4x4.identity);
                 if (kindFar != null && g.kind < kindFar.Length && kindFar[g.kind] > 0) d /= kindFar[g.kind];
                 if (d > maxDist) continue;
                 float frac = d < fullDist ? 1f : d < halfDist ? .5f : .25f;
