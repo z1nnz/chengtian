@@ -18,3 +18,4 @@
 6. 12/20 地上撒的東西（草、碎石、溪石、稻子，59.5 萬個）改成 GPU instancing：11 GB → 39 MB。
    - `scat_inst.py`（Blender）：每種一份網格 `A1K_*.fbx`，每一個的位置＋顏色深淺寫進 `A1_scatter.bytes`。顏色照舊整格烘頂點色，再拆成每種的平均色＋每一個的倍率。
    - Unity `Runtime/A1Scatter.cs` 畫（120 m 內全畫、250 m 內一半、450 m 外不畫）；A1Lit `_SCATTER` 讀每一個的顏色。有 `A1_scatter.bytes` 時舊的 `A1S_*` 格子會跳過。
+7. 12/20 竹林：竹竿原本用牆石的調色（又亮又鮮的黃綠）→ 改用植物調色；A1Lit `_HAO` 依高度壓暗（竹林裡互相遮光，地面 30%，`BambooAOMin`），竹葉用 `A1_VertexColour_Bamboo.mat`。
