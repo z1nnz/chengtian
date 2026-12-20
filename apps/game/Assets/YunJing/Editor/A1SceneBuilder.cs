@@ -46,9 +46,10 @@ namespace YunJing.Editor
         static readonly System.Text.RegularExpressions.Regex VegRx = new System.Text.RegularExpressions.Regex(@"_d(_LOD\d)?\.fbx$|_d$|crown|leaf|leaves|grass|fern|flower|weed|moss|shrub|bush|hedge|bamboo|clover|herb|reed|plant|vine|ivy|crop|rice|tuft|clump|TR\d", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         const float CrownAOGain = 6f;
         const float BambooAOMin = .3f;
+        const float AmbientScale = .87f, SunIntensity = 2.6f;   // v1 .78/2.2 太暗（41/103/155）   // 12/20 影子比 Blender 亮（最暗一成 59 vs 47）、亮部不夠（168 vs 176）→ 天光減、太陽加
         const float CrownSat = 1.15f, CrownWarm = .05f; static readonly Vector4 CrownTint = new Vector4(1.3f, .92f, .75f, 1f);   // v2：1.35 變純綠 → 往黃橄欖偏（Blender 紅≈綠）   // 12/20 樹冠葉子比 Blender 偏藍、不夠飽和（藍 56 vs 27）   // 12/20 竹林最下面的亮度（Blender 竹林裡面最暗約一半）
         static bool IsVeg(string n) => !string.IsNullOrEmpty(n) && VegRx.IsMatch(n);
-        static readonly Vector4 GradeTint = new Vector4(1f, .88f, .86f, 1f);   // 12/20 白平衡：12 個鏡頭量 Blender/Unity = R .95 G .89 B .88 → 綠藍壓下（線性空間）
+        static readonly Vector4 GradeTint = new Vector4(1f, .88f, .86f, 1f) * 1.1f;   // 12/20 ×1.1：天光減弱後中間亮度 114 vs 121   // 12/20 白平衡：12 個鏡頭量 Blender/Unity = R .95 G .89 B .88 → 綠藍壓下（線性空間）
         static void A1Grade(Material m) { m.SetFloat("_GSat", 1.35f); m.SetFloat("_GWarm", 0f); m.SetFloat("_GExp", .1f); m.SetFloat("_GCon", 1.3f); m.SetFloat("_GAgx", 1f); m.SetVector("_GTint", GradeTint); }   // 12/20 v2：量過 Blender vs Unity（亮度 .51/.60、對比 .22/.17、飽和 .31/.14）→ 暗 .4 檔、對比、飽和拉回   // 12/20：加 AgX（跟 Blender 一樣收亮部）   // 12/19 v7：整體比 Blender 暗約三成（石板 131 vs 175）→ 曝光 +.25 → +.5
 
         static Material TexMat(string albedo, Material fallback, bool cut = false, string normal = null)
@@ -272,7 +273,7 @@ namespace YunJing.Editor
 
             // 白天：高太陽、藍天、淡淡的空氣感（Blender 算圖是白天，看得清楚細節）
             var sunGo = new GameObject("Sun"); sunGo.transform.SetParent(root, false);
-            var sun = sunGo.AddComponent<Light>(); sun.type = LightType.Directional; sun.intensity = 2.0f;
+            var sun = sunGo.AddComponent<Light>(); sun.type = LightType.Directional; sun.intensity = SunIntensity;
             sun.color = layout.sunColour != null && layout.sunColour.Length >= 3 ? new Color(layout.sunColour[0], layout.sunColour[1], layout.sunColour[2]) : new Color(1f, .96f, .9f);
             sun.shadows = LightShadows.Soft;
             var sd = layout.sunDir != null && layout.sunDir.Length == 3 ? new Vector3(layout.sunDir[0], layout.sunDir[1], layout.sunDir[2]) : new Vector3(-.3f, -.85f, .4f);
@@ -284,8 +285,8 @@ namespace YunJing.Editor
             var sky = new Color(layout.skyColour[0], layout.skyColour[1], layout.skyColour[2]);
             var fogC = new Color(layout.fogColour[0], layout.fogColour[1], layout.fogColour[2]);
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = sky * 2.2f;   // 12/19 v7：陰影裡的白牆 37 vs Blender 127 → 天光再加強   // 12/19 天空藍色補光加強（原 1.1）
-            RenderSettings.ambientEquatorColor = fogC * 1.5f;
+            RenderSettings.ambientSkyColor = sky * 2.2f * AmbientScale;   // 12/19 v7：陰影裡的白牆 37 vs Blender 127 → 天光再加強   // 12/19 天空藍色補光加強（原 1.1）
+            RenderSettings.ambientEquatorColor = fogC * 1.5f * AmbientScale;
             RenderSettings.ambientGroundColor = new Color(.42f, .38f, .30f);   // 地面反光（Blender 有）
             RenderSettings.fog = true; RenderSettings.fogColor = fogC; RenderSettings.fogMode = FogMode.Exponential; RenderSettings.fogDensity = .0011f;   // 12/19 高空圖霧太濃（原 .0022）
             RenderSettings.skybox = null;
