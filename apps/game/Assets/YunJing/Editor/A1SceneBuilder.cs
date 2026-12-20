@@ -45,6 +45,7 @@ namespace YunJing.Editor
         // 12/19 Blender 用 AgX 算圖會把顏色壓淡；Unity 沒有 → 石板、屋瓦偏橘。A1 材質飽和度調低、不加暖
         static readonly System.Text.RegularExpressions.Regex VegRx = new System.Text.RegularExpressions.Regex(@"_d(_LOD\d)?\.fbx$|_d$|crown|leaf|leaves|grass|fern|flower|weed|moss|shrub|bush|hedge|bamboo|clover|herb|reed|plant|vine|ivy|crop|rice|tuft|clump|TR\d", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         const float CrownAOGain = 6f;
+        const float BambooAOMin = .3f;   // 12/20 竹林最下面的亮度（Blender 竹林裡面最暗約一半）
         static bool IsVeg(string n) => !string.IsNullOrEmpty(n) && VegRx.IsMatch(n);
         static readonly Vector4 GradeTint = new Vector4(1f, .88f, .86f, 1f);   // 12/20 白平衡：12 個鏡頭量 Blender/Unity = R .95 G .89 B .88 → 綠藍壓下（線性空間）
         static void A1Grade(Material m) { m.SetFloat("_GSat", 1.35f); m.SetFloat("_GWarm", 0f); m.SetFloat("_GExp", .1f); m.SetFloat("_GCon", 1.3f); m.SetFloat("_GAgx", 1f); m.SetVector("_GTint", GradeTint); }   // 12/20 v2：量過 Blender vs Unity（亮度 .51/.60、對比 .22/.17、飽和 .31/.14）→ 暗 .4 檔、對比、飽和拉回   // 12/20：加 AgX（跟 Blender 一樣收亮部）   // 12/19 v7：整體比 Blender 暗約三成（石板 131 vs 175）→ 曝光 +.25 → +.5
@@ -150,6 +151,10 @@ namespace YunJing.Editor
             if (crownMat == null) { crownMat = new Material(vegMat); AssetDatabase.CreateAsset(crownMat, MatPath.Replace(".mat", "_Crown.mat")); }
             crownMat.CopyPropertiesFromMaterial(vegMat); crownMat.SetFloat("_VegAO", 1); crownMat.SetFloat("_AOGain", CrownAOGain); crownMat.SetFloat("_AOStr", 1); EditorUtility.SetDirty(crownMat);
 
+            var bambooLeafMat = AssetDatabase.LoadAssetAtPath<Material>(MatPath.Replace(".mat", "_Bamboo.mat"));
+            if (bambooLeafMat == null) { bambooLeafMat = new Material(vegMat); AssetDatabase.CreateAsset(bambooLeafMat, MatPath.Replace(".mat", "_Bamboo.mat")); }
+            bambooLeafMat.CopyPropertiesFromMaterial(vegMat);
+
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var root = new GameObject("A1_QingxiVillage").transform;
 
@@ -215,6 +220,15 @@ namespace YunJing.Editor
                     if (parts.Count > 0) lods.Add(parts);
                 }
                 protoLods[p.name] = lods; protoMat[p.name] = TexMat(p.albedo, IsVeg(p.name) ? vegMat : mat, p.cut == 1);
+                if (p.name.StartsWith("A1P_Bamboo_Clump") && lods.Count > 0)   // 12/20 竹林：竹竿原本用牆石的調色（太亮太鮮）→ 跟植物一樣；越下面越暗
+                {
+                    float top = 0; foreach (var part in lods[0]) top = Mathf.Max(top, part.mesh.bounds.max.y);
+                    var bm = p.albedo != null ? protoMat[p.name] : bambooLeafMat;
+                    bm.SetFloat("_GExp", vegMat.GetFloat("_GExp")); bm.SetFloat("_GSat", vegMat.GetFloat("_GSat")); bm.SetFloat("_GWarm", vegMat.GetFloat("_GWarm"));
+                    bm.SetFloat("_HAO", 1); bm.SetFloat("_HAOTop", Mathf.Max(1, top)); bm.SetFloat("_HAOMin", BambooAOMin); EditorUtility.SetDirty(bm);
+                    protoMat[p.name] = bm;
+                    Debug.Log($"A1_BAMBOO {p.name} top={top:F1} mat={bm.name}");
+                }
             }
             var inst = new GameObject("Instances").transform; inst.SetParent(root, false);
             var groups = new Dictionary<string, Transform>();
