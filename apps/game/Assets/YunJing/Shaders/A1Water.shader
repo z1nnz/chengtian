@@ -86,8 +86,29 @@ Shader "YunJing/A1Water"
                 half3 absorb = exp(-depth * _Absorb * (1.6 - tint * 2.2));   // 紅先被吃掉 → 越深越綠
                 half3 colour = bed * absorb * lerp(half3(.82, .97, .84), tint * 3, saturate(depth * .6)) + _Deep.rgb * (1 - absorb) * .9;   // 12/21 清水也帶一點綠
                 Light sun = GetMainLight();
-                half3 refl = lerp(_Sky.rgb, GlossyEnvironmentReflection(reflect(-view, n), i.positionWS, .15, 1), .2);   // 天空是藍的，Blender 映的是岸邊綠樹
-                colour = lerp(colour, refl, saturate(fresnel * .7 + .03));
+                half3 refl = lerp(_Sky.rgb, GlossyEnvironmentReflection(reflect(-view, n), i.positionWS, .15, 1), .2);
+                // 12/21 倒影：沿反射方向在畫面裡走，碰到東西（岸、樹、房子）就拿它的顏色（Blender 水面映得到岸邊）
+                {
+                    float3 rd = reflect(-view, normalize(lerp(float3(0, 1, 0), n, .35)));
+                    float t = .3; bool hit = false; float2 huv = 0;
+                    [loop] for (int k = 0; k < 40; k++)
+                    {
+                        float3 pw = i.positionWS + rd * t;
+                        float4 pc = TransformWorldToHClip(pw);
+                        float4 sp = ComputeScreenPos(pc); float2 uv = sp.xy / sp.w;   // 跟水面自己的畫面座標同一套（含 RT 上下翻轉）
+                        if (any(uv < 0) || any(uv > 1)) break;
+                        float sd = LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
+                        float diff = pc.w - sd;
+                        if (diff > 0 && diff < t * .35 + .4) { hit = true; huv = uv; break; }
+                        t *= 1.13;
+                    }
+                    if (hit)
+                    {
+                        float edge = saturate(min(min(huv.x, 1 - huv.x), min(huv.y, 1 - huv.y)) * 8);
+                        refl = lerp(refl, SampleSceneColor(huv) * .85, edge);
+                    }
+                }   // 天空是藍的，Blender 映的是岸邊綠樹
+                colour = lerp(colour, refl, saturate(fresnel * .85 + .1));
                 float3 hv = normalize(sun.direction + view);
                 colour += sun.color * pow(saturate(dot(n, hv)), _Gloss) * .45;   // 12/21 原 1.4 太刺眼
                 colour = MixFog(colour, i.fogCoord);
