@@ -16,6 +16,7 @@ namespace YunJing
         public Mesh[] meshes;          // 跟資料裡的種類同順序
         public Mesh[] meshesHi;        // 12/20 近處用的原本網格（沒有就用 meshes）
         public float hiDist = 25f;
+        public bool[] hiNoShadow;      // 12/20 葉子類地被的完整網格：葉片很密，自己擋自己的影子 → 一片黑；不投影
         public Matrix4x4[] locals;     // FBX 匯入後網格自己的轉換（通常是單位矩陣）
         public Material material;
         public float fullDist = 120f, halfDist = 250f, maxDist = 450f;
@@ -92,10 +93,12 @@ namespace YunJing
                 float frac = d < fullDist ? 1f : d < halfDist ? .5f : .25f;
                 int want = Mathf.CeilToInt(g.count * frac);
                 var mesh = d < hiDist && meshesHi != null && g.kind < meshesHi.Length && meshesHi[g.kind] != null ? meshesHi[g.kind] : meshes[g.kind];
+                bool hiUsed = mesh != meshes[g.kind];
+                var sh = hiUsed && hiNoShadow != null && g.kind < hiNoShadow.Length && hiNoShadow[g.kind] ? ShadowCastingMode.Off : shadows;
                 for (int c = 0; c < g.mats.Count && want > 0; c++)
                 {
                     int n = Mathf.Min(want, g.mats[c].Length); want -= n;
-                    var rp = new RenderParams(material) { camera = cam, matProps = g.props[c], shadowCastingMode = shadows, receiveShadows = true,
+                    var rp = new RenderParams(material) { camera = cam, matProps = g.props[c], shadowCastingMode = sh, receiveShadows = true,
                         worldBounds = new Bounds(g.centre, Vector3.one * Cell * 2f) };
                     Graphics.RenderMeshInstanced(rp, mesh, 0, g.mats[c], n);
                 }

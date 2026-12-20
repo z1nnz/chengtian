@@ -138,8 +138,9 @@ for k in sorted(INST):
         from mathutils import kdtree
         vc = np.zeros((len(V), 3)); vn = np.zeros(len(V))
         np.add.at(vc, LV, pc[:, :3]); np.add.at(vn, LV, 1); vc /= np.maximum(vn, 1)[:, None]
-        kt = kdtree.KDTree(len(V))
-        for vi, co in enumerate(V): kt.insert(co, vi)
+        used = np.nonzero(vn)[0]   # 12/20 只用網格真的用到的點（沒用到的點顏色是 0 → 草一片黑）
+        kt = kdtree.KDTree(len(used))
+        for vi in used: kt.insert(V[vi], int(vi))
         kt.balance()
         mh = me0.copy(); obh = bpy.data.objects.new(nm + '_HI', mh); sc.collection.objects.link(obh)
         if ntri(mh) > HI_CAP:

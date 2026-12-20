@@ -205,18 +205,18 @@ namespace YunJing.Editor
                     if (parts.Count > 0) { ms[k] = parts[0].mesh; ls[k] = parts[0].local; }
                     if (parts.Count > 1) Debug.LogWarning("A1 scatter kind has several meshes " + names[k]);
                 }
-                var mh = new Mesh[names.Count]; int nhi = 0;
+                var mh = new Mesh[names.Count]; int nhi = 0; var noSh = new bool[names.Count];
+                for (int k = 0; k < names.Count; k++) noSh[k] = names[k].StartsWith("A1K_l") || names[k].StartsWith("A1K_p");
                 for (int k = 0; k < names.Count; k++)
                 {
                     if (string.IsNullOrEmpty(hiNames[k])) continue;
-                    if (names[k].StartsWith("A1K_l") || names[k].StartsWith("A1K_p")) continue;   // 12/20 葉子類地被：完整網格很多葉片背面朝上 → 一片黑，維持簡化版
                     var parts = Meshes(hiNames[k]);
                     if (parts.Count == 0) continue;
                     mh[k] = parts[0].mesh; nhi++;
                     if (parts[0].local != ls[k]) Debug.LogWarning("A1 scatter hi local differs " + hiNames[k]);
                 }
                 var sgo = new GameObject("Scatter"); sgo.transform.SetParent(root, false);
-                var sct = sgo.AddComponent<A1Scatter>(); sct.data = scatData; sct.meshes = ms; sct.meshesHi = mh; sct.locals = ls; sct.material = scatMat; sct.Load();
+                var sct = sgo.AddComponent<A1Scatter>(); sct.data = scatData; sct.meshes = ms; sct.meshesHi = mh; sct.hiNoShadow = noSh; sct.locals = ls; sct.material = scatMat; sct.Load();
                 Debug.Log($"A1_SCATTER kinds={names.Count} hi={nhi} inst={sct.InstanceCount}");
             }
 
