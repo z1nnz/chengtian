@@ -14,6 +14,8 @@ namespace YunJing
     {
         public TextAsset data;
         public Mesh[] meshes;          // 跟資料裡的種類同順序
+        public Mesh[] meshesHi;        // 12/20 近處用的原本網格（沒有就用 meshes）
+        public float hiDist = 25f;
         public Matrix4x4[] locals;     // FBX 匯入後網格自己的轉換（通常是單位矩陣）
         public Material material;
         public float fullDist = 120f, halfDist = 250f, maxDist = 450f;
@@ -43,10 +45,11 @@ namespace YunJing
             using (var r = new BinaryReader(new MemoryStream(data.bytes)))
             {
                 if (new string(r.ReadChars(4)) != "A1SC") { Debug.LogWarning("A1Scatter: bad data"); return; }
-                r.ReadInt32(); int kinds = r.ReadInt32();
+                int ver = r.ReadInt32(); int kinds = r.ReadInt32();
                 for (int k = 0; k < kinds; k++)
                 {
                     int nb = r.ReadInt32(); r.ReadBytes(nb);
+                    if (ver >= 2) { nb = r.ReadInt32(); r.ReadBytes(nb); }
                     int n = r.ReadInt32();
                     var byCell = new Dictionary<Vector2Int, (List<Matrix4x4> m, List<Vector4> t)>();
                     for (int j = 0; j < n; j++)
@@ -88,7 +91,7 @@ namespace YunJing
                 if (d > maxDist) continue;
                 float frac = d < fullDist ? 1f : d < halfDist ? .5f : .25f;
                 int want = Mathf.CeilToInt(g.count * frac);
-                var mesh = meshes[g.kind];
+                var mesh = d < hiDist && meshesHi != null && g.kind < meshesHi.Length && meshesHi[g.kind] != null ? meshesHi[g.kind] : meshes[g.kind];
                 for (int c = 0; c < g.mats.Count && want > 0; c++)
                 {
                     int n = Mathf.Min(want, g.mats[c].Length); want -= n;

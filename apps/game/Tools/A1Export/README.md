@@ -19,3 +19,4 @@
    - `scat_inst.py`（Blender）：每種一份網格 `A1K_*.fbx`，每一個的位置＋顏色深淺寫進 `A1_scatter.bytes`。顏色照舊整格烘頂點色，再拆成每種的平均色＋每一個的倍率。
    - Unity `Runtime/A1Scatter.cs` 畫（120 m 內全畫、250 m 內一半、450 m 外不畫）；A1Lit `_SCATTER` 讀每一個的顏色。有 `A1_scatter.bytes` 時舊的 `A1S_*` 格子會跳過。
 7. 12/20 竹林：竹竿原本用牆石的調色（又亮又鮮的黃綠）→ 改用植物調色；A1Lit `_HAO` 依高度壓暗（竹林裡互相遮光，地面 30%，`BambooAOMin`），竹葉用 `A1_VertexColour_Bamboo.mat`。
+8. 12/20 稻田：稻子減到 140 面只剩幾根（看起來稀、偏綠）→ `scat_inst.py` 另存完整網格 `A1K_*_HI.fbx`（最多 1500 面），A1Scatter 25 m 內用完整網格（`hiDist`）。稻子、石頭、碎石用；葉子類地被（A1K_l、A1K_p）完整網格會一片黑，先維持簡化版。

@@ -183,13 +183,15 @@ namespace YunJing.Editor
             // 12/20 地上撒的東西：每種一份網格 + GPU instancing
             if (scatData != null)
             {
-                var names = new List<string>();
+                var names = new List<string>(); var hiNames = new List<string>();
                 using (var br = new BinaryReader(new MemoryStream(scatData.bytes)))
                 {
-                    br.ReadChars(4); br.ReadInt32(); int kinds = br.ReadInt32();
+                    br.ReadChars(4); int ver = br.ReadInt32(); int kinds = br.ReadInt32();
                     for (int k = 0; k < kinds; k++)
                     {
                         int nb = br.ReadInt32(); names.Add(System.Text.Encoding.UTF8.GetString(br.ReadBytes(nb)));
+                        string hn = ""; if (ver >= 2) { nb = br.ReadInt32(); hn = System.Text.Encoding.UTF8.GetString(br.ReadBytes(nb)); }
+                        hiNames.Add(hn);
                         int cnt = br.ReadInt32(); br.BaseStream.Seek((long)cnt * 64, SeekOrigin.Current);
                     }
                 }
@@ -203,9 +205,19 @@ namespace YunJing.Editor
                     if (parts.Count > 0) { ms[k] = parts[0].mesh; ls[k] = parts[0].local; }
                     if (parts.Count > 1) Debug.LogWarning("A1 scatter kind has several meshes " + names[k]);
                 }
+                var mh = new Mesh[names.Count]; int nhi = 0;
+                for (int k = 0; k < names.Count; k++)
+                {
+                    if (string.IsNullOrEmpty(hiNames[k])) continue;
+                    if (names[k].StartsWith("A1K_l") || names[k].StartsWith("A1K_p")) continue;   // 12/20 葉子類地被：完整網格很多葉片背面朝上 → 一片黑，維持簡化版
+                    var parts = Meshes(hiNames[k]);
+                    if (parts.Count == 0) continue;
+                    mh[k] = parts[0].mesh; nhi++;
+                    if (parts[0].local != ls[k]) Debug.LogWarning("A1 scatter hi local differs " + hiNames[k]);
+                }
                 var sgo = new GameObject("Scatter"); sgo.transform.SetParent(root, false);
-                var sct = sgo.AddComponent<A1Scatter>(); sct.data = scatData; sct.meshes = ms; sct.locals = ls; sct.material = scatMat; sct.Load();
-                Debug.Log($"A1_SCATTER kinds={names.Count} inst={sct.InstanceCount}");
+                var sct = sgo.AddComponent<A1Scatter>(); sct.data = scatData; sct.meshes = ms; sct.meshesHi = mh; sct.locals = ls; sct.material = scatMat; sct.Load();
+                Debug.Log($"A1_SCATTER kinds={names.Count} hi={nhi} inst={sct.InstanceCount}");
             }
 
             // 原型：每種三級
