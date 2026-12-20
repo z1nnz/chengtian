@@ -1,0 +1,102 @@
+// 12/20 A1 青溪村地上撒的東西（草、碎石、溪石、稻子…）：每種一份網格，GPU instancing 畫。
+//   資料：A1_scatter.bytes（Blender zones/scat_inst.py 匯出）＝每一個的位置矩陣＋顏色深淺。
+//   原本 59 萬個合併成 38 格大網格，檔案 11 GB、遠景減面也縮不下來。
+//   遠近：依 50 m 一格分組，近處全畫，遠處只畫前面一部分（Blender 已經打亂順序 = 隨機抽）。
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace YunJing
+{
+    [ExecuteAlways]
+    public class A1Scatter : MonoBehaviour
+    {
+        public TextAsset data;
+        public Mesh[] meshes;          // 跟資料裡的種類同順序
+        public Matrix4x4[] locals;     // FBX 匯入後網格自己的轉換（通常是單位矩陣）
+        public Material material;
+        public float fullDist = 120f, halfDist = 250f, maxDist = 450f;
+        public ShadowCastingMode shadows = ShadowCastingMode.On;
+
+        const float Cell = 50f;
+        const int Chunk = 1023;
+
+        class Group
+        {
+            public int kind; public Vector3 centre; public int count;
+            public List<Matrix4x4[]> mats = new List<Matrix4x4[]>();
+            public List<MaterialPropertyBlock> props = new List<MaterialPropertyBlock>();
+        }
+        List<Group> groups;
+        static readonly int TintId = Shader.PropertyToID("_InstTint");
+
+        public int InstanceCount { get; private set; }
+
+        void OnEnable() { Load(); RenderPipelineManager.beginCameraRendering += Draw; }
+        void OnDisable() { RenderPipelineManager.beginCameraRendering -= Draw; }
+
+        public void Load()
+        {
+            groups = new List<Group>(); InstanceCount = 0;
+            if (data == null || meshes == null) return;
+            using (var r = new BinaryReader(new MemoryStream(data.bytes)))
+            {
+                if (new string(r.ReadChars(4)) != "A1SC") { Debug.LogWarning("A1Scatter: bad data"); return; }
+                r.ReadInt32(); int kinds = r.ReadInt32();
+                for (int k = 0; k < kinds; k++)
+                {
+                    int nb = r.ReadInt32(); r.ReadBytes(nb);
+                    int n = r.ReadInt32();
+                    var byCell = new Dictionary<Vector2Int, (List<Matrix4x4> m, List<Vector4> t)>();
+                    for (int j = 0; j < n; j++)
+                    {
+                        var m = Matrix4x4.identity;
+                        for (int row = 0; row < 3; row++) for (int col = 0; col < 4; col++) m[row, col] = r.ReadSingle();
+                        var t = new Vector4(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+                        var p = m.GetColumn(3);
+                        var key = new Vector2Int(Mathf.FloorToInt(p.x / Cell), Mathf.FloorToInt(p.z / Cell));
+                        if (!byCell.TryGetValue(key, out var lst)) { lst = (new List<Matrix4x4>(), new List<Vector4>()); byCell[key] = lst; }
+                        if (locals != null && k < locals.Length) m = m * locals[k];
+                        lst.m.Add(m); lst.t.Add(t);
+                    }
+                    if (k >= meshes.Length || meshes[k] == null) continue;
+                    foreach (var kv in byCell)
+                    {
+                        var g = new Group { kind = k, count = kv.Value.m.Count };
+                        var sum = Vector3.zero; foreach (var m in kv.Value.m) sum += (Vector3)m.GetColumn(3);
+                        g.centre = sum / g.count;
+                        for (int s = 0; s < g.count; s += Chunk)
+                        {
+                            int c = Mathf.Min(Chunk, g.count - s);
+                            g.mats.Add(kv.Value.m.GetRange(s, c).ToArray());
+                            var mp = new MaterialPropertyBlock(); mp.SetVectorArray(TintId, kv.Value.t.GetRange(s, c)); g.props.Add(mp);
+                        }
+                        groups.Add(g); InstanceCount += g.count;
+                    }
+                }
+            }
+        }
+
+        void Draw(ScriptableRenderContext ctx, Camera cam)
+        {
+            if (groups == null || material == null) return;
+            var cp = cam.transform.position;
+            foreach (var g in groups)
+            {
+                float d = Vector3.Distance(cp, g.centre) - Cell * .7f;
+                if (d > maxDist) continue;
+                float frac = d < fullDist ? 1f : d < halfDist ? .5f : .25f;
+                int want = Mathf.CeilToInt(g.count * frac);
+                var mesh = meshes[g.kind];
+                for (int c = 0; c < g.mats.Count && want > 0; c++)
+                {
+                    int n = Mathf.Min(want, g.mats[c].Length); want -= n;
+                    var rp = new RenderParams(material) { camera = cam, matProps = g.props[c], shadowCastingMode = shadows, receiveShadows = true,
+                        worldBounds = new Bounds(g.centre, Vector3.one * Cell * 2f) };
+                    Graphics.RenderMeshInstanced(rp, mesh, 0, g.mats[c], n);
+                }
+            }
+        }
+    }
+}
