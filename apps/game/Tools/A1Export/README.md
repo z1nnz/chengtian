@@ -23,3 +23,4 @@
 9. 12/20 近處的草：完整網格轉顏色時抓到簡化網格裡沒用到的點（顏色 0）→ 一片黑。`scat_inst.py` 已修；`hi_recolour.py` 可以不重匯出、直接從簡化 FBX 重轉顏色。葉子類完整網格不投影（`hiNoShadow`）。
 10. 12/20 大樟樹葉色：Unity 偏藍、不飽和 → 樹冠材質 `CrownSat`、`CrownWarm`、`CrownTint`（往黃橄欖偏；Blender 葉子紅≈綠）。
 11. 12/20 亮度和影子：中間亮度跟 Blender 一樣，但影子太亮、亮部不夠（12 個鏡頭最暗一成／中間／最亮一成 59/122/168 vs Blender 47/121/176）→ 天光 ×0.87（`AmbientScale`）、太陽 2.6（`SunIntensity`）、整體 ×1.1（`GradeTint`）→ 52/118/169。
+12. 12/21 外圍大樹和稻田：大樹樹幹（A1P_FW_*_Wood）原本用牆石調色（發白）→ `A1_VertexColour_TreeWood.mat` 壓暗；樹葉（鏤空貼圖）天光 ×0.55（A1Lit `_AmbMul`），樹冠裡面暗、受光面亮。稻子單獨材質 `_Rice.mat`（A1Scatter `kindMaterials`），淡米金色。

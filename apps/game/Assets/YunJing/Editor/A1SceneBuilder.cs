@@ -46,6 +46,8 @@ namespace YunJing.Editor
         static readonly System.Text.RegularExpressions.Regex VegRx = new System.Text.RegularExpressions.Regex(@"_d(_LOD\d)?\.fbx$|_d$|crown|leaf|leaves|grass|fern|flower|weed|moss|shrub|bush|hedge|bamboo|clover|herb|reed|plant|vine|ivy|crop|rice|tuft|clump|TR\d", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         const float CrownAOGain = 6f;
         const float BambooAOMin = .3f;
+        const float RiceSat = 1f, RiceExp = .55f;   // v1 .7/.3 變灰銀色   // 12/21 稻子太黃太鮮（Blender 淡米金 164/151/88）
+        const float LeafExp = -.25f, LeafSat = 1f, LeafAmb = .55f, WoodExp = -.45f, WoodSat = 1f, WoodAmb = .7f;   // 12/21 樹葉（貼圖鏤空）：比 Blender 暗又太綠（71/98/40 vs 94/116/64）；原 -.85/.95
         const float AmbientScale = .87f, SunIntensity = 2.6f;   // v1 .78/2.2 太暗（41/103/155）   // 12/20 影子比 Blender 亮（最暗一成 59 vs 47）、亮部不夠（168 vs 176）→ 天光減、太陽加
         const float CrownSat = 1.15f, CrownWarm = .05f; static readonly Vector4 CrownTint = new Vector4(1.3f, .92f, .75f, 1f);   // v2：1.35 變純綠 → 往黃橄欖偏（Blender 紅≈綠）   // 12/20 樹冠葉子比 Blender 偏藍、不夠飽和（藍 56 vs 27）   // 12/20 竹林最下面的亮度（Blender 竹林裡面最暗約一半）
         static bool IsVeg(string n) => !string.IsNullOrEmpty(n) && VegRx.IsMatch(n);
@@ -71,7 +73,7 @@ namespace YunJing.Editor
                 var nt = AssetDatabase.LoadAssetAtPath<Texture2D>(AssetPath(normal));
                 if (nt != null) { m.SetTexture("_BumpMap", nt); m.SetFloat("_BumpScale", 1f); } else Debug.LogWarning("A1 missing normal " + normal);
             }
-            if (cut) { m.EnableKeyword("_CUT"); m.SetFloat("_Cut", 1); m.SetFloat("_Wrap", .45f); m.renderQueue = 2450; m.SetFloat("_GExp", -.85f); m.SetFloat("_GSat", .95f); m.SetFloat("_GWarm", .04f); }   // 12/20 v3：飽和 1.3 變螢光綠 → 葉子壓暗、偏橄欖   // 12/19 v9：1.05 太鮮綠（132,184,33）；v8：天光加強後樹葉太亮太淡（177,212,123 vs Blender 138,162,65）→ 葉子單獨壓暗、飽和度回來
+            if (cut) { m.EnableKeyword("_CUT"); m.SetFloat("_Cut", 1); m.SetFloat("_Wrap", .45f); m.renderQueue = 2450; m.SetFloat("_GExp", LeafExp); m.SetFloat("_GSat", LeafSat); m.SetFloat("_AmbMul", LeafAmb); m.SetFloat("_GWarm", .04f); }   // 12/20 v3：飽和 1.3 變螢光綠 → 葉子壓暗、偏橄欖   // 12/19 v9：1.05 太鮮綠（132,184,33）；v8：天光加強後樹葉太亮太淡（177,212,123 vs Blender 138,162,65）→ 葉子單獨壓暗、飽和度回來
             EditorUtility.SetDirty(m);
             TexMats[albedo] = m;
             return m;
@@ -218,7 +220,12 @@ namespace YunJing.Editor
                     if (parts[0].local != ls[k]) Debug.LogWarning("A1 scatter hi local differs " + hiNames[k]);
                 }
                 var sgo = new GameObject("Scatter"); sgo.transform.SetParent(root, false);
-                var sct = sgo.AddComponent<A1Scatter>(); sct.data = scatData; sct.meshes = ms; sct.meshesHi = mh; sct.hiNoShadow = noSh; sct.locals = ls; sct.material = scatMat; sct.Load();
+                var sct = sgo.AddComponent<A1Scatter>(); sct.data = scatData; sct.meshes = ms; sct.meshesHi = mh; sct.hiNoShadow = noSh; 
+                var riceMat = AssetDatabase.LoadAssetAtPath<Material>(MatPath.Replace(".mat", "_Rice.mat"));
+                if (riceMat == null) { riceMat = new Material(scatMat); AssetDatabase.CreateAsset(riceMat, MatPath.Replace(".mat", "_Rice.mat")); }
+                riceMat.CopyPropertiesFromMaterial(scatMat); riceMat.SetFloat("_GSat", RiceSat); riceMat.SetFloat("_GExp", RiceExp); EditorUtility.SetDirty(riceMat);
+                var kms = new Material[names.Count]; for (int k = 0; k < names.Count; k++) if (names[k].Contains("Rice")) kms[k] = riceMat;
+                sct.kindMaterials = kms; sct.locals = ls; sct.material = scatMat; sct.Load();
                 Debug.Log($"A1_SCATTER kinds={names.Count} hi={nhi} inst={sct.InstanceCount}");
             }
 
@@ -234,6 +241,13 @@ namespace YunJing.Editor
                     if (parts.Count > 0) lods.Add(parts);
                 }
                 protoLods[p.name] = lods; protoMat[p.name] = TexMat(p.albedo, IsVeg(p.name) ? vegMat : mat, p.cut == 1);
+                if (p.name.StartsWith("A1P_FW_") && p.name.EndsWith("_Wood"))   // 12/21 外圍大樹樹幹：原本用牆石調色（發白）→ 壓暗、天光減
+                {
+                    var wm = AssetDatabase.LoadAssetAtPath<Material>(MatPath.Replace(".mat", "_TreeWood.mat"));
+                    if (wm == null) { wm = new Material(mat); AssetDatabase.CreateAsset(wm, MatPath.Replace(".mat", "_TreeWood.mat")); }
+                    wm.CopyPropertiesFromMaterial(mat); wm.SetFloat("_GExp", WoodExp); wm.SetFloat("_GSat", WoodSat); wm.SetFloat("_AmbMul", WoodAmb); EditorUtility.SetDirty(wm);
+                    protoMat[p.name] = wm;
+                }
                 if (p.name.StartsWith("A1P_Bamboo_Clump") && lods.Count > 0)   // 12/20 竹林：竹竿原本用牆石的調色（太亮太鮮）→ 跟植物一樣；越下面越暗
                 {
                     float top = 0; foreach (var part in lods[0]) top = Mathf.Max(top, part.mesh.bounds.max.y);

@@ -19,6 +19,7 @@ namespace YunJing
         public bool[] hiNoShadow;      // 12/20 葉子類地被的完整網格：葉片很密，自己擋自己的影子 → 一片黑；不投影
         public Matrix4x4[] locals;     // FBX 匯入後網格自己的轉換（通常是單位矩陣）
         public Material material;
+        public Material[] kindMaterials;   // 12/21 個別種類自己的材質（稻子另外調色）；沒有就用 material
         public float fullDist = 120f, halfDist = 250f, maxDist = 450f;
         public ShadowCastingMode shadows = ShadowCastingMode.On;
 
@@ -98,7 +99,8 @@ namespace YunJing
                 for (int c = 0; c < g.mats.Count && want > 0; c++)
                 {
                     int n = Mathf.Min(want, g.mats[c].Length); want -= n;
-                    var rp = new RenderParams(material) { camera = cam, matProps = g.props[c], shadowCastingMode = sh, receiveShadows = true,
+                    var km = kindMaterials != null && g.kind < kindMaterials.Length && kindMaterials[g.kind] != null ? kindMaterials[g.kind] : material;
+                    var rp = new RenderParams(km) { camera = cam, matProps = g.props[c], shadowCastingMode = sh, receiveShadows = true,
                         worldBounds = new Bounds(g.centre, Vector3.one * Cell * 2f) };
                     Graphics.RenderMeshInstanced(rp, mesh, 0, g.mats[c], n);
                 }
