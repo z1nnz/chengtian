@@ -45,6 +45,7 @@ namespace YunJing.Editor
         // 12/19 Blender 用 AgX 算圖會把顏色壓淡；Unity 沒有 → 石板、屋瓦偏橘。A1 材質飽和度調低、不加暖
         static readonly System.Text.RegularExpressions.Regex VegRx = new System.Text.RegularExpressions.Regex(@"_d(_LOD\d)?\.fbx$|_d$|crown|leaf|leaves|grass|fern|flower|weed|moss|shrub|bush|hedge|bamboo|clover|herb|reed|plant|vine|ivy|crop|rice|tuft|clump|TR\d", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         const float CrownAOGain = 6f;
+        const float GroundSat = .72f;   /* v2：.5 變灰紫 */   // 12/21 地面、路面：Unity 鮮豔度 0.4 vs Blender 0.2（偏橘黃）
         const float BambooAOMin = .3f;
         const float RiceSat = 1.1f, RiceExp = .6f, RiceWarm = .12f, RiceTrans = .7f;   // v1 .7/.3 變灰銀色   // 12/21 稻子太黃太鮮（Blender 淡米金 164/151/88）
         const float LeafExp = -.25f, LeafSat = 1f, LeafAmb = .55f, LeafTrans = .9f, WoodExp = -.45f, WoodSat = 1f, WoodAmb = .7f;   // 12/21 樹葉（貼圖鏤空）：比 Blender 暗又太綠（71/98/40 vs 94/116/64）；原 -.85/.95
@@ -73,6 +74,7 @@ namespace YunJing.Editor
                 AssetDatabase.CreateAsset(m, mp);
             }
             m.SetTexture("_MainTex", tex); m.EnableKeyword("_HERO"); m.SetFloat("_Hero", 1); m.SetFloat("_Wet", 0); A1Grade(m);
+            m.SetFloat("_GroundSat", cut ? 1 : fallback.GetFloat("_GroundSat"));   // 12/21 植物、葉片不動
             if (!string.IsNullOrEmpty(normal))   // 12/19 tex2：Blender 烘的切線空間法線（石縫、灰泥起伏）
             {
                 var nt = AssetDatabase.LoadAssetAtPath<Texture2D>(AssetPath(normal));
@@ -155,11 +157,11 @@ namespace YunJing.Editor
                 mat = new Material(Shader.Find("YunJing/A1Lit")) { enableInstancing = true };
                 AssetDatabase.CreateAsset(mat, MatPath);
             }
-            mat.SetFloat("_Wet", 0); A1Grade(mat);
+            mat.SetFloat("_Wet", 0); A1Grade(mat); mat.SetFloat("_GroundSat", GroundSat);   // 12/21 地面、路面朝上的面降飽和
             // 12/20：頂點色的植物（格子 _d、樹冠、草叢原型）飽和 1.35 會變螢光綠 → 另一個材質，壓暗、偏橄欖（跟 Blender 的深綠一樣）
             var vegMat = AssetDatabase.LoadAssetAtPath<Material>(MatPath.Replace(".mat", "_Veg.mat"));
             if (vegMat == null) { vegMat = new Material(mat); AssetDatabase.CreateAsset(vegMat, MatPath.Replace(".mat", "_Veg.mat")); }
-            vegMat.CopyPropertiesFromMaterial(mat); vegMat.SetFloat("_GExp", -.55f); vegMat.SetFloat("_GSat", .9f); vegMat.SetFloat("_GWarm", .04f);
+            vegMat.CopyPropertiesFromMaterial(mat); vegMat.SetFloat("_GroundSat", 1); vegMat.SetFloat("_GExp", -.55f); vegMat.SetFloat("_GSat", .9f); vegMat.SetFloat("_GWarm", .04f);
             // 12/20：大樟樹樹冠 — 頂點 alpha 是天空可見度，只壓暗天光（太陽照到的外層照樣亮）
             var crownMat = AssetDatabase.LoadAssetAtPath<Material>(MatPath.Replace(".mat", "_Crown.mat"));
             if (crownMat == null) { crownMat = new Material(vegMat); AssetDatabase.CreateAsset(crownMat, MatPath.Replace(".mat", "_Crown.mat")); }
@@ -211,7 +213,7 @@ namespace YunJing.Editor
                 }
                 var scatMat = AssetDatabase.LoadAssetAtPath<Material>(MatPath.Replace(".mat", "_Scatter.mat"));
                 if (scatMat == null) { scatMat = new Material(mat); AssetDatabase.CreateAsset(scatMat, MatPath.Replace(".mat", "_Scatter.mat")); }
-                scatMat.CopyPropertiesFromMaterial(mat); scatMat.EnableKeyword("_SCATTER"); scatMat.enableInstancing = true; EditorUtility.SetDirty(scatMat);
+                scatMat.CopyPropertiesFromMaterial(mat); scatMat.SetFloat("_GroundSat", 1); scatMat.EnableKeyword("_SCATTER"); scatMat.enableInstancing = true; EditorUtility.SetDirty(scatMat);
                 var ms = new Mesh[names.Count]; var ls = new Matrix4x4[names.Count];
                 for (int k = 0; k < names.Count; k++)
                 {
