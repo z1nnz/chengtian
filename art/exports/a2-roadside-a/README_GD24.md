@@ -34,11 +34,19 @@
 | r5 | 草束減面後網格壞掉 | 改三角柱草莖，總面數低於預算不減面 |
 | r6 | 草莖貼圖 69% 空白（自動攤 UV 的島比一個像素還小），所以又黑又亮 | 草莖改用規則格子 UV 烘焙，空白 0.1% |
 
+## Unity 檢查（照 A1-UNITY 的做法）
+
+- 在 Unity 6000.3.28f1 裡用 A1 的 `YunJing/A1Lit` 主角模式，以及 `A1SceneBuilder` 的燈光、調色、霧、陰影、SSAO 數值拍過。Blender 用同一組鏡頭和太陽方向再拍一次。
+- 對照圖：`art/previews/a2-roadside-a/GD24/GD24_design_blender_unity_v001.jpg`（左設計圖 OV1，中間 Blender，右邊 Unity）。
+- 七組材質都對到自己的貼圖。竹編格子、茅草層和垂草在 Unity 裡都看得到，尺寸和方向跟 Blender 一樣。
+- 跟其他件一樣，Unity 的立面比 Blender 鮮豔約一倍，竹子和茅草偏黃。這是全隊共用的 A1Lit 調色，沒有改。
+- 工具和其他八件的結果在 `art/a-1221-gd-roadside-props` 分支的 `art/source/a2-roadside-a/unity_check/`。
+
 ## 還沒做到／已知問題
 
 - 正面看，六層茅草的邊緣還是稍嫌整齊，三視圖的草更蓬亂。
 - 竹編牆的格子偏規則、偏小。
-- Unity 匯入沒有驗證。
+- 只放在空地上看過，還沒和 A2 真正的地形、樹、霧一起放進場景。
 
 ## 重建
 
