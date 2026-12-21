@@ -45,6 +45,16 @@ def box(bm, c, s, R=Matrix.Identity(3)):
 def rot_y(a): return Matrix.Rotation(a, 3, 'Y')
 
 
+def ring(bm, ri, ro, y0, y1, n):
+    """open ring (rim) around the Y axis: four loops bridged all round, no end caps (M.lathe caps a closed profile with
+    two overlapping centre discs: they baked black and showed as a solid disc in Unity, r4)"""
+    rs = [[bm.verts.new(Vector((r * math.cos(6.2832 * k / n), y, r * math.sin(6.2832 * k / n)))) for k in range(n)]
+          for r, y in ((ri, y0), (ro, y0), (ro, y1), (ri, y1))]
+    for i in range(4):
+        j = (i + 1) % 4
+        for k in range(n): bm.faces.new((rs[i][k], rs[i][(k + 1) % n], rs[j][(k + 1) % n], rs[j][k]))
+
+
 def belt():
     """closed chain path round the tail (T, RT) and head (H, RH) sprockets in the XZ plane: list of (point, tangent, outward)"""
     d = (H - T).length; u = (H - T) / d; n = Vector((-u.z, 0, u.x)); sb = (RH - RT) / d; cb = math.sqrt(1 - sb * sb)
@@ -78,7 +88,7 @@ def sprocket(name, mat, R, teeth, w=.1, spokes=8, rr=None):
     """wooden sprocket at the origin, axis Y: hub, spokes, rim, radial teeth pegs reaching past the pitch radius"""
     bm = bmesh.new(); rim_o = R - .03; rim_i = max(.045, rim_o - .05)
     M.lathe(bm, [(.06 * R / .39 + .02, -w * .8), (.06 * R / .39 + .02, w * .8)], 24, 'Y')
-    M.lathe(bm, [(rim_i, -w / 2), (rim_o, -w / 2), (rim_o, w / 2), (rim_i, w / 2), (rim_i, -w / 2)], 48, 'Y')
+    ring(bm, rim_i, rim_o, -w / 2, w / 2, 48)
     for k in range(spokes):
         a = 2 * math.pi * k / spokes; R_ = rot_y(-a); r0, r1 = .06, rim_i + .01
         box(bm, R_ @ Vector(((r0 + r1) / 2, 0, 0)), ((r1 - r0), w * .55, .045 * max(1, R / .39)), R_)
@@ -91,7 +101,7 @@ def sprocket(name, mat, R, teeth, w=.1, spokes=8, rr=None):
 def big_wheel(bm, R, y, w=.06, spokes=10):
     """the big spoked wheel either side of the head sprocket (three-view: the wheel you see from the road): hub, spokes, rim with felloe joints"""
     M.lathe(bm, [(.09, y - w), (.09, y + w)], 20, 'Y')
-    M.lathe(bm, [(R - .07, y - w / 2), (R, y - w / 2), (R, y + w / 2), (R - .07, y + w / 2), (R - .07, y - w / 2)], 64, 'Y')
+    ring(bm, R - .07, R, y - w / 2, y + w / 2, 64)
     for k in range(spokes):
         a = 2 * math.pi * k / spokes; R_ = rot_y(-a)
         box(bm, R_ @ Vector(((.08 + R - .06) / 2, y, 0)), (R - .14, w * .7, .045), R_)

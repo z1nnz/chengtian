@@ -69,7 +69,7 @@
         0.0,
         1.5
       ],
-      "triangles_LOD0": 2728,
+      "triangles_LOD0": 2376,
       "materials": 1
     },
     {
@@ -99,7 +99,7 @@
         0.0,
         0.32
       ],
-      "triangles_LOD0": 696,
+      "triangles_LOD0": 600,
       "materials": 1
     }
   ],
@@ -132,7 +132,7 @@
     "GD04_ChainPump_TailSprocket_LOD1",
     "GD04_ChainPump_TailSprocket_LOD2"
   ],
-  "detail_triangles": 6715,
+  "detail_triangles": 5961,
   "collision": {
     "objects": [
       "GD04_ChainPump_Collision_Platform",
