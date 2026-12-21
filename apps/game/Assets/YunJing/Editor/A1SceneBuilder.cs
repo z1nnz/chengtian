@@ -49,7 +49,7 @@ namespace YunJing.Editor
         const float RiceSat = 1.1f, RiceExp = .6f, RiceWarm = .12f, RiceTrans = .7f;   // v1 .7/.3 變灰銀色   // 12/21 稻子太黃太鮮（Blender 淡米金 164/151/88）
         const float LeafExp = -.25f, LeafSat = 1f, LeafAmb = .55f, LeafTrans = .9f, WoodExp = -.45f, WoodSat = 1f, WoodAmb = .7f;   // 12/21 樹葉（貼圖鏤空）：比 Blender 暗又太綠（71/98/40 vs 94/116/64）；原 -.85/.95
         const float AmbientScale = .87f, SunIntensity = 2.6f;   // v1 .78/2.2 太暗（41/103/155）   // 12/20 影子比 Blender 亮（最暗一成 59 vs 47）、亮部不夠（168 vs 176）→ 天光減、太陽加
-        const float CrownSat = 1.15f, CrownWarm = .05f; static readonly Vector4 CrownTint = new Vector4(1.3f, .92f, .75f, 1f);   // v2：1.35 變純綠 → 往黃橄欖偏（Blender 紅≈綠）   // 12/20 樹冠葉子比 Blender 偏藍、不夠飽和（藍 56 vs 27）   // 12/20 竹林最下面的亮度（Blender 竹林裡面最暗約一半）
+        const float CrownSat = 1.15f, CrownWarm = .05f; static readonly Vector4 CrownTint = new Vector4(1.06f, .95f, .72f, 1f);   /* 12/21 1.3→1.06 高空偏黃（v2） */   // v2：1.35 變純綠 → 往黃橄欖偏（Blender 紅≈綠）   // 12/20 樹冠葉子比 Blender 偏藍、不夠飽和（藍 56 vs 27）   // 12/20 竹林最下面的亮度（Blender 竹林裡面最暗約一半）
         static bool IsVeg(string n) => !string.IsNullOrEmpty(n) && VegRx.IsMatch(n);
         static readonly Vector4 GradeTint = new Vector4(1f, .88f, .86f, 1f) * 1.1f;   // 12/20 ×1.1：天光減弱後中間亮度 114 vs 121   // 12/20 白平衡：12 個鏡頭量 Blender/Unity = R .95 G .89 B .88 → 綠藍壓下（線性空間）
         static void A1Grade(Material m) { m.SetFloat("_GSat", 1.35f); m.SetFloat("_GWarm", 0f); m.SetFloat("_GExp", .1f); m.SetFloat("_GCon", 1.3f); m.SetFloat("_GAgx", 1f); m.SetVector("_GTint", GradeTint); }   // 12/20 v2：量過 Blender vs Unity（亮度 .51/.60、對比 .22/.17、飽和 .31/.14）→ 暗 .4 檔、對比、飽和拉回   // 12/20：加 AgX（跟 Blender 一樣收亮部）   // 12/19 v7：整體比 Blender 暗約三成（石板 131 vs 175）→ 曝光 +.25 → +.5
@@ -163,7 +163,7 @@ namespace YunJing.Editor
             // 12/20：大樟樹樹冠 — 頂點 alpha 是天空可見度，只壓暗天光（太陽照到的外層照樣亮）
             var crownMat = AssetDatabase.LoadAssetAtPath<Material>(MatPath.Replace(".mat", "_Crown.mat"));
             if (crownMat == null) { crownMat = new Material(vegMat); AssetDatabase.CreateAsset(crownMat, MatPath.Replace(".mat", "_Crown.mat")); }
-            crownMat.CopyPropertiesFromMaterial(vegMat); crownMat.SetFloat("_VegAO", 1); crownMat.SetFloat("_Trans", LeafTrans * .8f); crownMat.SetFloat("_AOGain", CrownAOGain); crownMat.SetFloat("_AOStr", 1); crownMat.SetFloat("_GSat", CrownSat); crownMat.SetFloat("_GWarm", CrownWarm); crownMat.SetVector("_GTint", Vector4.Scale(GradeTint, CrownTint)); EditorUtility.SetDirty(crownMat);
+            crownMat.CopyPropertiesFromMaterial(vegMat); crownMat.SetFloat("_VegAO", 1); crownMat.SetFloat("_Trans", LeafTrans * .3f); crownMat.SetFloat("_AmbMul", .6f);   /* 12/21 高空偏黃：透光是黃的、樹冠裡天光太亮 → 少透光、壓天光 */ crownMat.SetFloat("_AOGain", CrownAOGain); crownMat.SetFloat("_AOStr", 1); crownMat.SetFloat("_GSat", CrownSat); crownMat.SetFloat("_GWarm", CrownWarm); crownMat.SetVector("_GTint", Vector4.Scale(GradeTint, CrownTint)); EditorUtility.SetDirty(crownMat);
 
             var bambooLeafMat = AssetDatabase.LoadAssetAtPath<Material>(MatPath.Replace(".mat", "_Bamboo.mat"));
             if (bambooLeafMat == null) { bambooLeafMat = new Material(vegMat); AssetDatabase.CreateAsset(bambooLeafMat, MatPath.Replace(".mat", "_Bamboo.mat")); }
