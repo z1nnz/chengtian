@@ -1,20 +1,23 @@
 # 分支總帳
 
-> 由 `tools/registry/build-registry.mjs` 產生，**不要手改**；人工判斷寫在 `tools/registry/notes.json`。產生時間：2026-12-17 20:19 UTC。
+> 由 `tools/registry/build-registry.mjs` 產生，**不要手改**；人工判斷寫在 `tools/registry/notes.json`。產生時間：2026-12-18 19:03 UTC。
 > 「main 沒有的檔案」= 這條分支改過、而現在內容和 main 不一樣的檔案數（用內容比，不是比提交編號）。0 代表分支裡的東西都已在 main，刪掉也不會遺失，但先保留不刪。
 
 - 主線：1 條
-- 待審：2 條
-- 內容都在 main，可封存：123 條
-- 舊版或試驗，保留參考：29 條
+- 內容都在 main，可封存：128 條
+- 舊版或試驗，保留參考：28 條
+- 待審：1 條
 - 核心組進行中：1 條
 - 內容都在 main（只差幾個小檔）：6 條
 
 | 分支 | 分類 | 最後更新 | 最後提交者 | main 沒有的檔案 | PR | 做了什麼 | 備註 |
 |---|---|---|---|---:|---|---|---|
-| `main` | 主線 | 2026-12-18 | z1nnz | 0 | 沒有 PR | Merge pull request #191 from z1nnz/art/core-1218-a1-market-creek |  |
-| `art/b-1207-qy-animal-pens` | 待審 | 2026-12-18 | z1nnz | 72 | [#184](https://github.com/z1nnz/chengtian/pull/184) 已合併、[#190](https://github.com/z1nnz/chengtian/pull/190) 開啟中 | 【B】12/15 QY01b：豬圈（木柵＋板瓦頂） |  |
+| `main` | 主線 | 2026-12-18 | z1nnz | 0 | 沒有 PR | Merge pull request #190 from z1nnz/art/b-1207-qy-animal-pens |  |
+| `art/b-1207-qy-animal-pens` | 內容都在 main，可封存 | 2026-12-18 | z1nnz | 0 | [#184](https://github.com/z1nnz/chengtian/pull/184) 已合併、[#190](https://github.com/z1nnz/chengtian/pull/190) 已合併 | 【B】12/15 QY01b：豬圈（木柵＋板瓦頂） |  |
 | `art/core-1218-a1-market-creek` | 內容都在 main，可封存 | 2026-12-18 | z1nnz | 0 | [#191](https://github.com/z1nnz/chengtian/pull/191) 已合併 | 【核心組】12/18 MS05–MS06、TR：市集攤子七種與道具、柚子和木芙蓉，廣場小街、溪岸、村口菜園 |  |
+| `art/core-1218-a1-mill-yard` | 內容都在 main，可封存 | 2026-12-18 | z1nnz | 0 | [#192](https://github.com/z1nnz/chengtian/pull/192) 已合併 | 【核心組】12/18 QB01、TS01：水磨坊、入村路、演武場圍欄、大路稻田 |  |
+| `art/core-1218-a1-road-tree` | 內容都在 main，可封存 | 2026-12-18 | z1nnz | 0 | [#196](https://github.com/z1nnz/chengtian/pull/196) 已合併 | 【核心組】12/18 GT02、主路：大樟樹葉色、主路石板 |  |
+| `art/core-1218-a1-weir` | 內容都在 main，可封存 | 2026-12-18 | z1nnz | 0 | [#195](https://github.com/z1nnz/chengtian/pull/195) 已合併 | 【核心組】12/18 QS03：石堰落水、溪水霧氣、高空疏竹 |  |
 | `art/a-1204-qs-walls-posts` | 內容都在 main，可封存 | 2026-12-17 | z1nnz | 0 | [#174](https://github.com/z1nnz/chengtian/pull/174) 已合併 | 【A】12/04 QS05–QS07：橋頭石柱、矮石牆、花圃石邊 |  |
 | `art/a-1207-qr-repaired` | 內容都在 main，可封存 | 2026-12-17 | z1nnz | 0 | [#177](https://github.com/z1nnz/chengtian/pull/177) 已合併 | 【A】12/07 QR09–QR10：修好的渠、草袋圍堰（QR09 堰體、QR11、QR12 改由核心組做） |  |
 | `art/a-1207-qr-worksite` | 內容都在 main，可封存 | 2026-12-17 | z1nnz | 0 | [#176](https://github.com/z1nnz/chengtian/pull/176) 已合併 | 【A】12/07 QR06–QR08：木樁護岸、打樁架、新開石塊（QR05 改由核心組做） |  |
@@ -26,7 +29,7 @@
 | `art/core-1217-a1-creek-chimney` | 內容都在 main，可封存 | 2026-12-17 | z1nnz | 0 | [#189](https://github.com/z1nnz/chengtian/pull/189) 已合併 | 【核心組】12/17 PL01、CH01、SM01、桑樹：牌樓、煙囪、炊煙與溪中小島 |  |
 | `art/core-1217-a1-models` | 內容都在 main，可封存 | 2026-12-17 | z1nnz | 0 | [#187](https://github.com/z1nnz/chengtian/pull/187) 已合併 | 【核心組】12/17 ST01–ST13、ZN01–ZN19：青溪村核心模型母稿、組裝腳本、Codex 生活道具 |  |
 | `art/core-1217-a1-models-2` | 內容都在 main，可封存 | 2026-12-17 | z1nnz | 0 | [#188](https://github.com/z1nnz/chengtian/pull/188) 已合併 | 【核心組】12/17 H01–H26、GT02、BR01、PZ、LF01–LF13：青溪村房屋、地標、樹的母稿與 Codex 道具 GLB |  |
-| `pr190` | 舊版或試驗，保留參考 | 2026-12-17 | joshsu54 | 72 | 沒有 PR | 【B】12/15 QY01b：README 更新 PR 號碼 |  |
+| `pr190` | 內容都在 main，可封存 | 2026-12-17 | joshsu54 | 0 | 沒有 PR | 【B】12/15 QY01b：README 更新 PR 號碼 |  |
 | `docs/core-1214-registry-171-172` | 內容都在 main，可封存 | 2026-12-16 | z1nnz | 0 | [#182](https://github.com/z1nnz/chengtian/pull/182) 已合併 | 【核心組】12/14 帳本更新（#171、#172 合併後） |  |
 | `art/a-1204-qs-channel` | 舊版或試驗，保留參考 | 2026-12-15 | Johnnnny0823 | 69 | [#173](https://github.com/z1nnz/chengtian/pull/173) 關閉未合併 | ¡iA¡j12/04 QS04¡G¥۬ä¤ô´ë¡]12/12¡GQS03 ¥Ѯ֤߲հµ¡^ |  |
 | `art/a-1207-qr-dry-creek` | 舊版或試驗，保留參考 | 2026-12-15 | Johnnnny0823 | 144 | [#175](https://github.com/z1nnz/chengtian/pull/175) 關閉未合併 | ¡iA¡j12/07 QR02¡VQR03¡G­ˤì¡B²J´ë¡]QR01¡BQR04 ¥Ѯ֤߲հµ¡^ |  |

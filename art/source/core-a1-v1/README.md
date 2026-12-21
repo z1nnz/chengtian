@@ -72,3 +72,34 @@
 
 `zones/shrink.py` 先把貼圖縮成快取，再算圖就不會吃光記憶體。
 目前村子版本 `A1_village_l50.blend`（3.3 GB，超過 LFS 單檔上限，不放進 repo）。前後對照在 `preview/*_1218.jpg`。
+
+## 第六批（12/18，分支 `art/core-1218-a1-weir`）
+
+| 開關 | 腳本 | 內容 |
+|---|---|---|
+| `weir2` | `zones/weir2.py` | 石堰：溪面在壩前後分兩個高度，壩頂壓到水面，整排落水和白沫，石頭變深、長苔，兩岸加大石頭，水閘換粗木 |
+| `open3` | `zones/open3.py` | 溪水、落水、溪石套上遠處霧氣（高空圖原本有一塊黑）；隱藏 15 叢擋住房子的竹子（名單由 `zones/open3_calc.py` 算出） |
+
+目前村子版本 `A1_village_l53.blend`。前後對照 `preview/weir_before_after_1218.jpg`。
+
+## 第七批（12/18，分支 `art/core-1218-a1-road-tree`）
+
+| 開關 | 腳本 | 內容 |
+|---|---|---|
+| `tree3` | `zones/tree3.py` | 大樟樹葉色：透光調弱、壓深、偏橄欖綠、加深淺變化（只改材質，樹形不動） |
+| `pave4` | `zones/pave4.py` | 主路從村口石燈到廣場鋪不規則石板，中間鋪滿、兩邊漸疏露土 |
+
+算圖加了 `tight` 開關：鏡頭外的東西收得更緊（影子範圍 18 m），村子太大、記憶體不夠時用。民居巷鏡頭 `D_H1` 往前挪，避開前景陶罐。
+目前村子版本 `A1_village_l55.blend`。前後對照 `preview/camphor_tone_before_after_1218.jpg`、`preview/main_road_before_after_1218.jpg`。
+
+## 第八批（12/19，分支 `art/core-1219-a1-plaza`）
+
+| 開關 | 腳本 | 內容 |
+|---|---|---|
+| `gap1` | `zones/gap1.py` | 攤子離房子太近的往廣場中間挪，每個至少留 1.6 m 走道（量測用 `zones/gapq.py`） |
+| `plaza2` | `zones/plaza2.py` | 廣場擴大：周圍 7 間房子連門口雜物往外推 3.5 m，石板地跟著拉大（半徑 24 → 約 27.5 m），新廣場圈的草只隱藏不刪；大樹和石圍牆不動 |
+| `stall2` | `zones/stall2.py` | 攤子越外圈往外散越多（最多 2.2 m），再跑一次 gap1 確保離房子夠遠 |
+| `uexp` | `zones/a1_unity_export.py` | 匯出到 Unity：重複的小東西存一份＋擺放位置，其他每 50 m 合併一塊，近中遠三級精細度，烘貼圖（葉片連透明度一起烘） |
+
+Unity 端程式在 `unity_src/`：`A1SceneBuilder.cs`（讀匯出結果建場景、拍對照圖）、`A1Lit.shader`（支援透明葉片）。
+廣場四個比對鏡頭跟著往後退。目前村子版本 `A1_village_l57.blend`。前後對照 `preview/plaza_wider_before_after_1219.jpg`。

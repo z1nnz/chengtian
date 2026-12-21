@@ -68,7 +68,7 @@
 | `art/exports/qingxi-winding-road-v1` | 核心組 | [#17](https://github.com/z1nnz/chengtian/pull/17) 整合青溪世界分支並還原樹伴原樹葉冠 | — |
 | `art/exports/qingxi-world-ruins-b` | B | [#57](https://github.com/z1nnz/chengtian/pull/57) Add qingxi-world-ruins-b kit: boundary p | — |
 | `art/exports/qingxi-yard-stone-a` | A | [#185](https://github.com/z1nnz/chengtian/pull/185) 【A】12/15 QM01–QM05：拴牛石樁、磨刀石、石桌凳、門墩、石碾 | #186 |
-| `art/exports/qingxi-yards-b` | B | [#184](https://github.com/z1nnz/chengtian/pull/184) 【B】12/15 QY01a：豬圈樣品（石牆＋單坡茅草頂） | — |
+| `art/exports/qingxi-yards-b` | B | [#184](https://github.com/z1nnz/chengtian/pull/184) 【B】12/15 QY01a：豬圈樣品（石牆＋單坡茅草頂） | #190 |
 | `art/exports/roadside-landmarks-b` | B | [#102](https://github.com/z1nnz/chengtian/pull/102) 【B】11/09 PS01–02、BT01、FS01、RI04、FE04、BS0 | — |
 | `art/exports/sky-and-distance-v1` | 核心組 | [#107](https://github.com/z1nnz/chengtian/pull/107) 【核心組】11/08 MO01、SK：細彎缺月與天際線弧面骨架（Codex） | #112 |
 | `art/exports/tea-brewing-b` | B | [#58](https://github.com/z1nnz/chengtian/pull/58) feat: 第 1 天・在家泡茶（工作包 B）＋ TI09／RK04／TI10  | — |
@@ -363,6 +363,7 @@
 | `art/references/QW06` | A | [#179](https://github.com/z1nnz/chengtian/pull/179) 【A】12/12 QW04–QW06：下水石階、卵石小徑、擋土石牆 | — |
 | `art/references/QW07` | A | [#180](https://github.com/z1nnz/chengtian/pull/180) 【A】12/12 QW07–QW08：石滾、石水槽 | — |
 | `art/references/QY01a` | B | [#184](https://github.com/z1nnz/chengtian/pull/184) 【B】12/15 QY01a：豬圈樣品（石牆＋單坡茅草頂） | — |
+| `art/references/QY01b` | B | [#190](https://github.com/z1nnz/chengtian/pull/190) 【B】12/15 QY01b：豬圈（木柵＋板瓦頂） | — |
 | `art/references/RI03` | B | [#79](https://github.com/z1nnz/chengtian/pull/79) 【B】11/07 TE04、TE05、RI03：採茶竹簍與晾茶竹匾、東坡觀景亭、 | — |
 | `art/references/RI04` | B | [#102](https://github.com/z1nnz/chengtian/pull/102) 【B】11/09 PS01–02、BT01、FS01、RI04、FE04、BS0 | — |
 | `art/references/RK01` | A | [#68](https://github.com/z1nnz/chengtian/pull/68) A 包：把世界補起來 — 16 種世界模型（SC/RK/WM/TY） | — |
@@ -531,7 +532,7 @@
 | `art/source/a1-yard-props-c` | C、核心組 | [#157](https://github.com/z1nnz/chengtian/pull/157) YP01、YP04–YP07、YP17、WT01：A1 院子小物 57 件（11 | #161、#163 |
 | `art/source/c2-home-interior-v1` | 核心組 | [#110](https://github.com/z1nnz/chengtian/pull/110) 【核心組】11/08 C2：借住處後門與室內配置對位（Codex） | — |
 | `art/source/codex-a1-v1` | 核心組 | [#187](https://github.com/z1nnz/chengtian/pull/187) 【核心組】12/17 ST01–ST13、ZN01–ZN19：青溪村核心模型母稿 | #188 |
-| `art/source/core-a1-v1` | 核心組 | [#187](https://github.com/z1nnz/chengtian/pull/187) 【核心組】12/17 ST01–ST13、ZN01–ZN19：青溪村核心模型母稿 | #188、#189、#191 |
+| `art/source/core-a1-v1` | 核心組 | [#187](https://github.com/z1nnz/chengtian/pull/187) 【核心組】12/17 ST01–ST13、ZN01–ZN19：青溪村核心模型母稿 | #188、#189、#191、#192、#195、#196 |
 | `art/source/core-d2-v1` | 核心組 | [#118](https://github.com/z1nnz/chengtian/pull/118) 【核心組】11/14 AL01：D2 樹根下祭壇台石 | — |
 | `art/source/creek-repair-b` | B | [#70](https://github.com/z1nnz/chengtian/pull/70) B：工地和三種修法模型 CR03–CR09（外加 CR14、CR15、F01_F | #72、#73 |
 | `art/source/creekside-life-c` | C | [#88](https://github.com/z1nnz/chengtian/pull/88) 【C】11/07 WL01–WL05：西溪洗衣小物五件 | #93 |
@@ -576,7 +577,7 @@
 | `art/source/qingxi-waterworks-b` | B | [#52](https://github.com/z1nnz/chengtian/pull/52) Add Qingxi waterworks B: old-channel rep | — |
 | `art/source/qingxi-world-ruins-b` | B | [#57](https://github.com/z1nnz/chengtian/pull/57) Add qingxi-world-ruins-b kit: boundary p | — |
 | `art/source/qingxi-yard-stone-a` | A | [#185](https://github.com/z1nnz/chengtian/pull/185) 【A】12/15 QM01–QM05：拴牛石樁、磨刀石、石桌凳、門墩、石碾 | #186 |
-| `art/source/qingxi-yards-b` | B | [#184](https://github.com/z1nnz/chengtian/pull/184) 【B】12/15 QY01a：豬圈樣品（石牆＋單坡茅草頂） | — |
+| `art/source/qingxi-yards-b` | B | [#184](https://github.com/z1nnz/chengtian/pull/184) 【B】12/15 QY01a：豬圈樣品（石牆＋單坡茅草頂） | #190 |
 | `art/source/roadside-landmarks-b` | B | [#102](https://github.com/z1nnz/chengtian/pull/102) 【B】11/09 PS01–02、BT01、FS01、RI04、FE04、BS0 | — |
 | `art/source/sky-and-distance-v1` | 核心組 | [#107](https://github.com/z1nnz/chengtian/pull/107) 【核心組】11/08 MO01、SK：細彎缺月與天際線弧面骨架（Codex） | #112 |
 | `art/source/tea-terraces-b` | 核心組、B | [#74](https://github.com/z1nnz/chengtian/pull/74) B 東坡茶田第一批：TE01 梯田、TE02 茶樹、TE03 步道 | #79 |
