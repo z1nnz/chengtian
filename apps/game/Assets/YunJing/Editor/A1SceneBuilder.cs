@@ -312,7 +312,7 @@ namespace YunJing.Editor
             RenderSettings.ambientSkyColor = sky * 2.2f * AmbientScale;   // 12/19 v7：陰影裡的白牆 37 vs Blender 127 → 天光再加強   // 12/19 天空藍色補光加強（原 1.1）
             RenderSettings.ambientEquatorColor = fogC * 1.5f * AmbientScale;
             RenderSettings.ambientGroundColor = new Color(.42f, .38f, .30f);   // 地面反光（Blender 有）
-            RenderSettings.fog = true; RenderSettings.fogColor = fogC; RenderSettings.fogMode = FogMode.Exponential; RenderSettings.fogDensity = .0011f;   // 12/19 高空圖霧太濃（原 .0022）
+            RenderSettings.fog = true; RenderSettings.fogColor = fogC; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogDensity = .0014f;   /* 12/21 近處清楚、遠處才霧（200 m 約 8%、800 m 約 74%） */   // 12/19 高空圖霧太濃（原 .0022）
             RenderSettings.skybox = null;
 
             var camRoot = new GameObject("Cameras").transform; camRoot.SetParent(root, false);
