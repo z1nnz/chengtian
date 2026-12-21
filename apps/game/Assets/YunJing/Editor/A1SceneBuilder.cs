@@ -45,6 +45,7 @@ namespace YunJing.Editor
         // 12/19 Blender 用 AgX 算圖會把顏色壓淡；Unity 沒有 → 石板、屋瓦偏橘。A1 材質飽和度調低、不加暖
         static readonly System.Text.RegularExpressions.Regex VegRx = new System.Text.RegularExpressions.Regex(@"_d(_LOD\d)?\.fbx$|_d$|crown|leaf|leaves|grass|fern|flower|weed|moss|shrub|bush|hedge|bamboo|clover|herb|reed|plant|vine|ivy|crop|rice|tuft|clump|TR\d", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         const float CrownAOGain = 6f;
+        const float ScatSat = 1f, ScatWarm = .05f;   // 12/21 草：鮮豔度 0.6 vs Blender 0.42、偏綠（R/G 0.8 vs 0.9）；稻子有自己的材質不受影響
         const float GroundSat = .72f;   /* v2：.5 變灰紫 */   // 12/21 地面、路面：Unity 鮮豔度 0.4 vs Blender 0.2（偏橘黃）
         const float BambooAOMin = .3f;
         const float RiceSat = 1.1f, RiceExp = .6f, RiceWarm = .12f, RiceTrans = .7f;   // v1 .7/.3 變灰銀色   // 12/21 稻子太黃太鮮（Blender 淡米金 164/151/88）
@@ -213,7 +214,7 @@ namespace YunJing.Editor
                 }
                 var scatMat = AssetDatabase.LoadAssetAtPath<Material>(MatPath.Replace(".mat", "_Scatter.mat"));
                 if (scatMat == null) { scatMat = new Material(mat); AssetDatabase.CreateAsset(scatMat, MatPath.Replace(".mat", "_Scatter.mat")); }
-                scatMat.CopyPropertiesFromMaterial(mat); scatMat.SetFloat("_GroundSat", 1); scatMat.EnableKeyword("_SCATTER"); scatMat.enableInstancing = true; EditorUtility.SetDirty(scatMat);
+                scatMat.CopyPropertiesFromMaterial(mat); scatMat.SetFloat("_GroundSat", 1); scatMat.SetFloat("_GSat", ScatSat); scatMat.SetFloat("_GWarm", ScatWarm); scatMat.EnableKeyword("_SCATTER"); scatMat.enableInstancing = true; EditorUtility.SetDirty(scatMat);
                 var ms = new Mesh[names.Count]; var ls = new Matrix4x4[names.Count];
                 for (int k = 0; k < names.Count; k++)
                 {
