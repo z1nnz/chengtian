@@ -691,6 +691,19 @@ namespace YunJing.Editor
             var go = GameObject.Find("CamBlockGrid") ?? new GameObject("CamBlockGrid"); var cg = go.GetComponent<CamBlockGrid>() ?? go.AddComponent<CamBlockGrid>(); cg.origin = o; cg.size = S; cg.nx = NX; cg.ny = NY; cg.nz = NZ; cg.bits = bits; int on = 0; foreach (var b in bits) for (int k = 0; k < 8; k++) on += b >> k & 1; Debug.Log($"HERO_GRID meshes={used} tris={tris} cells={on} of {NX * NY * NZ}");
         }
 
+        // 12/26 A2 村外官道：把主角放在官道起點，存成 A2_HeroineTrial.unity
+        public static void A2Trial()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath); var scene = EditorSceneManager.OpenScene("Assets/YunJing/Generated/A2/A2_Road.unity", OpenSceneMode.Single); var root = GameObject.Find("A2_Road").transform; YunJing.EditorTools.A2Builder.Colliders(root); Physics.SyncTransforms();
+            float Ground(Vector3 xz, float fromY = 60) => Physics.Raycast(new Vector3(xz.x, fromY, xz.z), Vector3.down, out var hit, 200) ? hit.point.y : -99; var start = new Vector3(-7.6f, 0, -421f); start.y = Ground(start); Debug.Log("HERO_A2 ground " + start.y);
+            var cg = new GameObject("PlayerCam", typeof(Camera)) { tag = "MainCamera" }; var cam = cg.GetComponent<Camera>(); cam.fieldOfView = 50; cam.nearClipPlane = .08f; cam.farClipPlane = 2500; cam.clearFlags = CameraClearFlags.Skybox; var cad = cg.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); cad.requiresColorTexture = true; cad.requiresDepthTexture = true; cad.antialiasing = UnityEngine.Rendering.Universal.AntialiasingMode.None;
+            var r = Spawn(prefab, start, 0); r.anim.SetFloat("Speed", 0); r.anim.Play("Locomotion", 0, 0); for (int i = 0; i < 40; i++) Tick(r, Dt, false);
+            foreach (var (n, p, yaw, camYaw, d, up) in new[] { ("start", start, 0f, 205f, 4.4f, .5f), ("inn", new Vector3(-26.5f, 0, -362.5f), 250f, 60f, 5.2f, .3f), ("tea", new Vector3(-24f, 0, -291.2f), 300f, 125f, 4.8f, .3f), ("creek", new Vector3(-134.4f, 0, -297f), 300f, 120f, 4.6f, .7f), ("pond", new Vector3(-53.6f, 0, -379.6f), 300f, 115f, 4.6f, .5f), ("tree", new Vector3(-55f, 0, -325f), 230f, 45f, 5.2f, .3f), ("tea2", new Vector3(104f, 0, -262f), 60f, 235f, 4.8f, .6f), ("face", start, 0f, 25f, 2.2f, .3f) })
+            { var q = p; q.y = Ground(p, n == "tea" ? 3 : 60); r.go.transform.SetPositionAndRotation(q, Quaternion.Euler(0, yaw, 0)); for (int i = 0; i < 24; i++) Tick(r, Dt, false); Look(cam, q + Vector3.up * 1.15f, camYaw, d, up); if (n == "start") for (int i = 0; i < 3; i++) Shot(cam, "a2_warm", 640, 360); Shot(cam, "a2_" + n, 1600, 900); }
+            r.go.transform.SetPositionAndRotation(start, Quaternion.identity); var target = MakeTarget(); { var tp = start + new Vector3(.8f, 0, 5f); tp.y = Ground(tp); target.transform.SetPositionAndRotation(tp, Quaternion.identity); HeroineTarget.All.Clear(); }
+            cad.antialiasing = UnityEngine.Rendering.Universal.AntialiasingMode.TemporalAntiAliasing; cg.AddComponent<AudioListener>(); EditorSceneManager.SaveScene(scene, "Assets/YunJing/Generated/A2/A2_HeroineTrial.unity", true); Debug.Log("HERO_A2 done");
+        }
+
         static void A1Capture(GameObject prefab)
         {
             var scene = EditorSceneManager.OpenScene(A1Scene, OpenSceneMode.Single);

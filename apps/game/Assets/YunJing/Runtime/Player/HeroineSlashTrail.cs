@@ -47,8 +47,10 @@ namespace YunJing
             }
         }
         // 塵土：n 團，往 push 方向散開
+        public static System.Func<Vector3, float> Soil;      // 場景告訴它這裡是不是土路（草地上不揚塵）；沒給就當作都是土
         public void Dust(Vector3 p, int n, Vector3 push, float spread, float size, float alpha)
         {
+            if (Soil != null) { alpha *= Soil(p); if (alpha < .04f) return; }
             for (int i = 0; i < n; i++) { DustCount++; float g = R(0, Mathf.PI * 2); var d = new Vector3(Mathf.Cos(g), 0, Mathf.Sin(g)); puffs.Add(new Puff { p = p + d * R(0, .12f) + Vector3.up * size * .35f, v = push * R(.4f, 1f) + d * spread * R(.5f, 1f) + Vector3.up * R(.15f, .55f), life = R(.65f, 1.25f), r0 = size * R(.45f, .7f), r1 = size * R(1.5f, 2.3f), a = alpha * R(.6f, 1f), seed = R(0, 1) }); }
         }
         // 腳落地那一下才起塵；跑得越快越多，慢走不起

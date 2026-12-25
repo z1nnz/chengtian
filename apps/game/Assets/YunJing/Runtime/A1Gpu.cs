@@ -52,11 +52,22 @@ namespace YunJing
             var b = new Bounds(); b.SetMinMax(k.lo, k.hi);
             draws.Add(new Draw { mesh = mesh, mat = Mat(mat), start = used, count = k.n, sh = sh, b = b }); used += k.n;
         }
+        // 12/26 A2：編號已經由多核心排好放在一個陣列裡，直接登記「從哪裡開始、幾個」
+        public void PushRange(int start, int count, Vector3 lo, Vector3 hi, Mesh mesh, Material mat, ShadowCastingMode sh) { if (count == 0 || mesh == null || mat == null) return; var b = new Bounds(); b.SetMinMax(lo, hi); draws.Add(new Draw { mesh = mesh, mat = Mat(mat), start = start, count = count, sh = sh, b = b }); }
+        public void End(Camera cam, Unity.Collections.NativeArray<int> ids, int n)
+        {
+            if (n == 0) return; if (idx == null || idx.count < n) { idx?.Dispose(); idx = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.NextPowerOfTwo(n), 4); }
+            idx.SetData(ids, 0, 0, n); Submit(cam);
+        }
+        public Plane[] Planes => pl; public Vector3 Sun => sun;
         public void End(Camera cam)
         {
             if (used == 0) return;
             if (idx == null || idx.count < used) { idx?.Dispose(); idx = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.NextPowerOfTwo(used), 4); }
-            idx.SetData(all, 0, 0, used);
+            idx.SetData(all, 0, 0, used); Submit(cam);
+        }
+        void Submit(Camera cam)
+        {
             for (int i = 0; i < draws.Count; i++)
             {
                 if (i >= blocks.Count) blocks.Add(new MaterialPropertyBlock());
