@@ -55,9 +55,11 @@ namespace YunJing.Editor
             }
             foreach (var lg in cells.GetComponentsInChildren<LODGroup>(true)) { var L = lg.GetLODs(); bool ch = false; for (int i = 0; i < L.Length; i++) { var r = L[i].renderers.Where(x => x).ToArray(); if (r.Length != L[i].renderers.Length) { L[i].renderers = r; ch = true; } } if (!ch) continue; if (L.All(l => l.renderers.Length == 0)) Object.DestroyImmediate(lg.gameObject); else { lg.SetLODs(L); lg.RecalculateBounds(); } }
             AssetDatabase.SaveAssets(); var sc = root.GetComponentInChildren<A1Scatter>(true); sc.minZ = Seam + 3; sc.Load(); var fd = root.GetComponentInChildren<A1Field>(true); fd.minZ = Seam + 3; fd.Load();
+            A12Weir.Apply(root);   // 12/26 重做的石壩
             Faster(root, pack);
             s2 = EditorSceneManager.OpenScene(A2, OpenSceneMode.Additive); SceneManager.MergeScenes(s2, s1); var r2 = GameObject.Find("A2_Road").transform; var look = r2.GetComponentInChildren<A2Look>(true); var sun = root.Find("Sun").GetComponent<Light>(); var l2 = look.GetComponent<Light>(); if (l2) { l2.enabled = false; } look.light1 = null; sun.shadowBias = .04f; sun.shadowNormalBias = .35f; RenderSettings.sun = sun; RenderSettings.skybox = AssetDatabase.LoadAssetAtPath<Material>("Assets/YunJing/Generated/A2/Mat/sky.mat"); RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            var bl = new GameObject("A12_Blend").AddComponent<A12Blend>(); bl.sun = sun; bl.look = look; bl.a2 = B2; bl.a1 = B1; Tune(bl); bl.At(-400); EditorSceneManager.SaveScene(s1, Joined, true); Debug.Log($"A12 joined del {del} cut {cutN}"); Views(bl);
+            A12Seam.Pebbles(root, r2);   // 12/26 溪底鵝卵石延伸過接縫
+            var bl = new GameObject("A12_Blend").AddComponent<A12Blend>(); bl.paveTop = paveMap.t; bl.paveRect = paveMap.r; bl.Pave(); bl.sun = sun; bl.look = look; bl.a2 = B2; bl.a1 = B1; Tune(bl); bl.At(-400); EditorSceneManager.SaveScene(s1, Joined, true); Debug.Log($"A12 joined del {del} cut {cutN}"); Views(bl);
         }
         // 每一小片（連通塊）抽掉一部分、剩下的放寬：遠處的草用
         static Mesh Thin(Mesh m, float frac, float grow, A1MeshPack pack)
@@ -70,18 +72,45 @@ namespace YunJing.Editor
             X[] Pick<X>(X[] a) => a != null && a.Length == v.Length ? o.Select(q => a[q]).ToArray() : null; var n = new Mesh { name = m.name + "_far", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; n.vertices = nv; var nn = Pick(m.normals); if (nn != null) n.normals = nn; var tt = Pick(m.tangents); if (tt != null) n.tangents = tt; var cc = Pick(m.colors32); if (cc != null) n.colors32 = cc; for (int ch = 0; ch < 4; ch++) { var l = new List<Vector4>(); m.GetUVs(ch, l); if (l.Count == v.Length) n.SetUVs(ch, Pick(l.ToArray())); }
             n.triangles = nt.ToArray(); n.RecalculateBounds(); AssetDatabase.AddObjectToAsset(n, pack); return n;
         }
-        class Bag { public List<A2World.Kind> K = new List<A2World.Kind>(); public List<float> F = new List<float>(); public List<int> T = new List<int>(); public int n; }
-        static void Put(Bag B, A2World.Kind k, List<(Matrix4x4 m, Vector4 t)> L, float cell)
+        internal class Bag { public List<A2World.Kind> K = new List<A2World.Kind>(); public List<float> F = new List<float>(); public List<int> T = new List<int>(); public int n; }
+        internal static void Put(Bag B, A2World.Kind k, List<(Matrix4x4 m, Vector4 t)> L, float cell)
         {
             if (L.Count == 0) return; var rnd = new System.Random(3); k.start = B.n; k.count = L.Count; k.tileStart = B.T.Count / 2; foreach (var g in L.GroupBy(q => (Mathf.FloorToInt(q.m.m03 / cell), Mathf.FloorToInt(q.m.m23 / cell)))) { B.T.Add(B.n); B.T.Add(g.Count()); foreach (var (m, t) in g.OrderBy(_ => rnd.Next())) { for (int r = 0; r < 3; r++) for (int c = 0; c < 4; c++) B.F.Add(m[r, c]); B.F.Add(t.x); B.F.Add(t.y); B.F.Add(t.z); B.n++; } } k.tileCount = B.T.Count / 2 - k.tileStart; B.K.Add(k);
         }
-        static A2World Save(Bag B, string name, Transform root)
+        internal static A2World Save(Bag B, string name, Transform root)
         {
             string p = "Assets/YunJing/Generated/A2/" + name + ".bytes"; using (var w = new BinaryWriter(File.Create(p))) { w.Write(new[] { (byte)'A', (byte)'2', (byte)'W', (byte)'2' }); w.Write(B.n); w.Write(B.T.Count / 2); foreach (var f in B.F) w.Write(f); foreach (var t in B.T) w.Write(t); } AssetDatabase.ImportAsset(p);
             var g = new GameObject(name); g.transform.SetParent(root); g.SetActive(false); var W = g.AddComponent<A2World>(); W.data = AssetDatabase.LoadAssetAtPath<TextAsset>(p); W.kinds = B.K.ToArray(); g.SetActive(true); return W;
         }
+        // 石板高度：石板底下長出來的草只會露出葉尖（看起來像黑點）→ 被石面蓋住一半以上的那一叢就不要，石縫裡的留著
+        sealed class Pave : System.IDisposable
+        {
+            readonly List<(GameObject g, int l, MeshCollider c)> tmp = new List<(GameObject, int, MeshCollider)>(); public int n;
+            public Pave(Transform root) { foreach (var mr in root.Find("Cells").GetComponentsInChildren<MeshRenderer>(true)) { if (mr.name != "LOD0") continue; var nm = mr.transform.parent.name + mr.transform.parent.parent.name; bool pv = nm.Contains("Pave"); if (!pv && !System.Text.RegularExpressions.Regex.IsMatch(nm, "V_Hills|A1F_|A1C_-?\\d+_-?\\d+_s|M_Earth|Ground|Terrain")) continue; var m = mr.GetComponent<MeshFilter>().sharedMesh; if (!m) continue; var c = mr.gameObject.AddComponent<MeshCollider>(); c.sharedMesh = m; tmp.Add((mr.gameObject, mr.gameObject.layer, c)); mr.gameObject.layer = pv ? 31 : 30; if (pv) n++; } Physics.SyncTransforms(); }
+            // 石板頂面高度圖，6 公分一格；埋在泥土底下看不見的石板不算（不然泥土上的草會被一起拿掉）
+            public (Texture2D t, Vector4 r) Bake(string path)
+            {
+                const float S = .06f; var b = new Bounds(); bool f = true; foreach (var (g, _, c) in tmp) { if (g.layer != 31) continue; var q = c.bounds; if (q.max.z < -115 || Mathf.Abs(q.center.x) > 90) continue; if (f) { b = q; f = false; } else b.Encapsulate(q); } float x0 = Mathf.Max(b.min.x, -90), z0 = Mathf.Max(b.min.z, -115), x1 = Mathf.Min(b.max.x, 90), z1 = Mathf.Min(b.max.z, 60); int w = Mathf.CeilToInt((x1 - x0) / S), h = Mathf.CeilToInt((z1 - z0) / S);
+                var d = new ushort[w * h]; int hit = 0; ushort none = Mathf.FloatToHalf(-100); for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) { if (Physics.Raycast(new Vector3(x0 + (i + .5f) * S, 4, z0 + (j + .5f) * S), Vector3.down, out var q, 9, 1 << 31) && !(Physics.Raycast(new Vector3(x0 + (i + .5f) * S, 4, z0 + (j + .5f) * S), Vector3.down, out var q2, 9, 1 << 30) && q2.point.y > q.point.y - .004f)) { d[j * w + i] = Mathf.FloatToHalf(q.point.y); hit++; } else d[j * w + i] = none; }
+                var t = new Texture2D(w, h, TextureFormat.RHalf, false, true) { name = "PaveTop", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp }; t.SetPixelData(d, 0); t.Apply(false, false); AssetDatabase.DeleteAsset(path); AssetDatabase.CreateAsset(t, path); Debug.Log($"A12 pave map {w}x{h} x {x0:F0}..{x1:F0} z {z0:F0}..{z1:F0} covered {100f * hit / d.Length:F0}%"); return (t, new Vector4(x0, z0, 1 / (w * S), 1 / (h * S)));
+            }
+            public void Dispose() { foreach (var (g, l, c) in tmp) { Object.DestroyImmediate(c); g.layer = l; } }
+        }
+        // 每根草記住自己的根在哪（存在第 4 組貼圖座標）
+        static Mesh Rooted(Mesh m, Vector3 up, A1MeshPack pack)
+        {
+            var v = m.vertices; var weld = new Dictionary<Vector3Int, int>(); var id = new int[v.Length]; for (int i = 0; i < v.Length; i++) { var k = Vector3Int.RoundToInt(v[i] * 20000); if (!weld.TryGetValue(k, out int w)) weld[k] = w = weld.Count; id[i] = w; } var p = Enumerable.Range(0, weld.Count).ToArray(); int Find(int a) { while (p[a] != a) a = p[a] = p[p[a]]; return a; }
+            var T = m.triangles; for (int i = 0; i < T.Length; i += 3) { int a = Find(id[T[i]]); p[Find(id[T[i + 1]])] = a; p[Find(id[T[i + 2]])] = a; } var low = new Dictionary<int, (float h, Vector3 q)>(); for (int i = 0; i < v.Length; i++) { int r = Find(id[i]); float h = Vector3.Dot(v[i], up); if (!low.TryGetValue(r, out var l) || h < l.h) low[r] = (h, v[i]); }
+            var uv = new Vector4[v.Length]; for (int i = 0; i < v.Length; i++) { var q = low[Find(id[i])].q; uv[i] = new Vector4(q.x, q.y, q.z, 2); } var n = Object.Instantiate(m); n.name = m.name + "_r"; n.SetUVs(3, uv); AssetDatabase.AddObjectToAsset(n, pack); return n;
+        }
+        static (Texture2D t, Vector4 r) paveMap;
+        public static void RootDbg()
+        {
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath("Assets/YunJing/Generated/A2/A12_Clip.asset")) if (o is Mesh m && m.name.EndsWith("_r")) { var uv = new List<Vector4>(); m.GetUVs(3, uv); var v = m.vertices; var d = new Dictionary<Vector3, float>(); for (int i = 0; i < v.Length; i++) { var q = (Vector3)uv[i]; float r = (v[i] - q).magnitude; d[q] = d.TryGetValue(q, out float e) ? Mathf.Max(e, r) : r; } var l = d.Values.OrderBy(x => x).ToList(); Debug.Log($"A12 root {m.name} tris {m.GetIndexCount(0) / 3} roots {l.Count} reach med {l[l.Count / 2]:F2} p90 {l[(int)(l.Count * .9f)]:F2} max {l[l.Count - 1]:F2} size {m.bounds.size:F2} w {uv[0].w}"); }
+        }
         static void Faster(Transform root, A1MeshPack pack)
         {
+            using (var pave = new Pave(root)) paveMap = pave.Bake("Assets/YunJing/Generated/A2/PaveTop.asset"); int rooted = 0;
             // 樹、花叢、村裡重複的小物件
             var fd = root.GetComponentInChildren<A1Field>(true); var B = new Bag(); foreach (var k in fd.kinds) { var L = new List<(Matrix4x4, Vector4)>(); for (int i = k.start; i < k.start + k.count; i++) if (fd.matrices[i].m23 >= fd.minZ) L.Add((fd.matrices[i], Vector4.one)); Put(B, new A2World.Kind { name = k.name, lods = k.lods, thr = k.thr.Select((t, i) => i == k.thr.Length - 1 ? Mathf.Max(t, .0035f) : t * 1.12f).ToArray(), mat = k.material, leafy = k.leafy, shadow = true, size = k.size, radius = k.radius, centre = k.centre }, L, 24); }
             var W = Save(B, "A1_Things", root); W.shadowDist = 150; W.minShadow = .006f; W.regions = W.nextShadow = true; W.Load(); fd.enabled = false; int n1 = B.n;
@@ -92,7 +121,7 @@ namespace YunJing.Editor
                 {
                     int nb = r.ReadInt32(); r.ReadBytes(nb); if (ver >= 2) { nb = r.ReadInt32(); r.ReadBytes(nb); } int n = r.ReadInt32(); bool leaf = sc.hiNoShadow != null && k < sc.hiNoShadow.Length && sc.hiNoShadow[k]; var L = new List<(Matrix4x4, Vector4)>(n);
                     for (int j = 0; j < n; j++) { var m = Matrix4x4.identity; for (int a = 0; a < 3; a++) for (int c = 0; c < 4; c++) m[a, c] = r.ReadSingle(); var t = new Vector4(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); float z = m.m23; if (z < sc.minZ) continue; if (leaf && z < -115) { float w = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-115, -178, z)); t.x *= Mathf.Lerp(1, 1.20f, w); t.y *= Mathf.Lerp(1, 1.03f, w); t.z *= Mathf.Lerp(1, .62f, w); } if (sc.locals != null && k < sc.locals.Length) m = m * sc.locals[k]; L.Add((m, t)); }
-                    if (k >= sc.meshes.Length || sc.meshes[k] == null || L.Count == 0) continue; var hi = sc.meshesHi != null && k < sc.meshesHi.Length ? sc.meshesHi[k] : null; var lo = sc.meshes[k]; float wd = sc.kindWiden != null && k < sc.kindWiden.Length ? sc.kindWiden[k] : 1; if (wd > 1) { var q = Thin(lo, 2f, wd, pack); if (q) lo = q; } var f1 = Thin(lo, .34f, 1.65f, pack); var f2 = Thin(lo, .12f, 2.6f, pack); float far = sc.kindFar != null && k < sc.kindFar.Length && sc.kindFar[k] > 0 ? sc.kindFar[k] : 1;
+                    if (k >= sc.meshes.Length || sc.meshes[k] == null || L.Count == 0) continue; var hi = sc.meshesHi != null && k < sc.meshesHi.Length ? sc.meshesHi[k] : null; var lo = sc.meshes[k]; if (leaf) { var up = L[0].Item1.inverse.MultiplyVector(Vector3.up).normalized; lo = Rooted(lo, up, pack); if (hi) hi = Rooted(hi, up, pack); rooted++; } float wd = sc.kindWiden != null && k < sc.kindWiden.Length ? sc.kindWiden[k] : 1; if (wd > 1) { var q = Thin(lo, 2f, wd, pack); if (q) lo = q; } var f1 = Thin(lo, .34f, 1.65f, pack); var f2 = Thin(lo, .12f, 2.6f, pack); float far = sc.kindFar != null && k < sc.kindFar.Length && sc.kindFar[k] > 0 ? sc.kindFar[k] : 1;
                     var bn = lo.bounds; if (hi) bn.Encapsulate(hi.bounds); var ss = L.Select(q => q.Item1.lossyScale).Select(q => Mathf.Max(q.x, Mathf.Max(q.y, q.z))).OrderBy(q => q).ToList(); float md = ss[ss.Count / 2]; var lods = new List<Mesh>(); var ds = new List<float>(); if (hi) { lods.Add(hi); ds.Add(17); } lods.Add(lo); ds.Add(f1 ? 34 : 230 * far); if (f1) { lods.Add(f1); ds.Add(f2 ? 80 : 230 * far); } if (f1 && f2) { lods.Add(f2); ds.Add(230 * far); }
                     Put(B, new A2World.Kind { name = "S_" + k + "_" + lo.name, lods = lods.ToArray(), thr = ds.Select(d => md * 1.07f / d).ToArray(), mat = sc.kindMaterials != null && k < sc.kindMaterials.Length && sc.kindMaterials[k] ? sc.kindMaterials[k] : sc.material, leafy = false, shadow = !leaf, thin = true, size = 1, radius = bn.extents.magnitude, centre = bn.center }, L, 12.5f);
                 }
@@ -100,7 +129,7 @@ namespace YunJing.Editor
             W = Save(B, "A1_Ground", root); W.shadowDist = 45; W.minShadow = .004f; W.thinFrom = 70; W.thinTo = 230; W.thinMin = .4f; W.Load(); sc.canopyOnly = true; sc.Load();
             // 小東西（籃子、罐子…）離太遠就不畫；用圖層的距離剔除
             int sm = 0, mid = 0; foreach (Transform h in root.Find("Cells")) { var rs = h.GetComponentsInChildren<Renderer>(true); if (rs.Length == 0 || System.Text.RegularExpressions.Regex.IsMatch(h.name, "Roof|_M_|V_Hills|A1F_|A1C_|Crown|Wood|Tile")) continue; foreach (var r in rs) { float d = r.bounds.size.magnitude; int ly = d < 9 ? 28 : d < 22 ? 29 : 0; if (ly == 0) continue; r.gameObject.layer = ly; if (ly == 28) sm++; else mid++; } }
-            AssetDatabase.SaveAssets(); Debug.Log($"A12 faster things {n1} ground {B.n} kinds {B.K.Count} small {sm} mid {mid} | " + string.Join(" ", B.K.Select(k => $"{k.name}:{k.count}:{string.Join("/", k.lods.Select(l => l.GetIndexCount(0) / 3))}")));
+            Debug.Log("A12 rooted kinds " + rooted); AssetDatabase.SaveAssets(); Debug.Log($"A12 faster things {n1} ground {B.n} kinds {B.K.Count} small {sm} mid {mid} | " + string.Join(" ", B.K.Select(k => $"{k.name}:{k.count}:{string.Join("/", k.lods.Select(l => l.GetIndexCount(0) / 3))}")));
         }
         static A12Blend.Look Grab()
         {
@@ -138,7 +167,7 @@ namespace YunJing.Editor
         }
         public static void BuildGame()
         {
-            PlayerSettings.enableFrameTimingStats = true; var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/YunJing/Generated/A2/A12_HeroineTrial.unity" }, target = BuildTarget.StandaloneWindows64, locationPathName = "D:/chengtian/1-進行中/a12-play/A12Play.exe", options = BuildOptions.None }); Debug.Log($"A12 game {r.summary.result} {r.summary.totalSize / 1048576} MB errors {r.summary.totalErrors}"); if (r.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorApplication.Exit(1);
+            PlayerSettings.enableFrameTimingStats = true; var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/YunJing/Generated/A2/A12_HeroineTrial.unity" }, target = BuildTarget.StandaloneWindows64, locationPathName = "D:/chengtian/1-進行中/a12-play/A12Play.exe", options = BuildOptions.None }); foreach (var st in r.steps) foreach (var ms in st.messages) if (ms.type == LogType.Error || ms.type == LogType.Exception || ms.type == LogType.Assert) Debug.Log($"A12 game message [{st.name}] {ms.type}: {ms.content}"); Debug.Log($"A12 game {r.summary.result} {r.summary.totalSize / 1048576} MB errors {r.summary.totalErrors}"); if (r.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorApplication.Exit(1);
         }
         public static void Probe()
         {

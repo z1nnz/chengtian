@@ -115,7 +115,7 @@ namespace YunJing
                     int st = used; float3 a = 1e9f, z = -1e9f; for (int ci = ck[k]; ci < ck[k + 1]; ci++) { int q = ci * NB + b, m = cnt[q]; if (m == 0) continue; offs[q] = used; used += m; a = math.min(a, lo[q]); z = math.max(z, hi[q]); }
                     if (used == st) continue; int l = b % MAXL, md = b < OFF ? 0 : b < ONLY ? 1 : 2; if (md < 2) { dt += trisOf[k, l] * (used - st); di += used - st; }
                     if (Stats != null) Stats.Append(kinds[k].name).Append(' ').Append(l).Append(' ').Append(md < 2 ? used - st : 0).Append(' ').Append(md != 1 ? used - st : 0).Append(' ').Append(trisOf[k, l]).Append('\n');
-                    gpu.PushRange(st, used - st, a, z, kinds[k].lods[l], kinds[k].mat, Mode[md]);
+                    gpu.PushRange(st, used - st, a, z, kinds[k].lods[l], kinds[k].mat, Mode[md], md < 2 && l < 2 && !kinds[k].thin && kinds[k].radius > .12f && Application.isPlaying);
                 }
             DrawnTris = dt; DrawnInst = di; if (used == 0) return;
             new Sort { chunks = chunks, tmp = tmp, cnt = cnt, offs = offs, ids = ids }.Schedule(chunks.Length, 4).Complete(); gpu.End(cam, ids, used);

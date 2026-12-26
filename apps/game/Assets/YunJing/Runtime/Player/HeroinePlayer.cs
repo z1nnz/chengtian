@@ -17,7 +17,7 @@ namespace YunJing
         Animator anim; CharacterController cc; Transform cam; readonly Dictionary<int, ClipInfo> map = new Dictionary<int, ClipInfo>();
         float speed, vy, held, baseFov, shake, zoom, stop, calmT, idleT, airT, yawRate, lean, pitchLean, jumpT = -1, lastRoot; int lastHash, fxHash; float fxT; int gaitMode; bool clicked, armed, grounded = true; int seen; ClipInfo cur;
         static readonly int SpeedId = Animator.StringToHash("Speed"), SlashId = Animator.StringToHash("Slash"), ArmedId = Animator.StringToHash("Armed"), AirId = Animator.StringToHash("Air"), VId = Animator.StringToHash("VSpeed");
-        public bool Armed => armed; public ClipInfo Now => cur; public float MoveSpeed => speed;
+        public bool Armed => armed; public bool Grounded => grounded; public float Wading { get; private set; } public ClipInfo Now => cur; public float MoveSpeed => speed;
         public string Mood = "";   // 給臉部：smile、yawn、focus…
 
         public void ShowSword(bool hand) { if (handSword) handSword.SetActive(hand); if (sheathSword) sheathSword.SetActive(!hand); }
@@ -85,13 +85,13 @@ namespace YunJing
             if (armed && !UpperBusy()) ShowSword(!(hash == GlideS || hash == AirJumpS));
             // 移動
             bool locked = act && !emoting && !Is(cur, "Land") && !Is(cur, "Halt") && !Is(cur, "Jump") && !canCancel; float mv = c.move.magnitude; string gait = c.walk ? armed ? "ReadyWalk" : c.slow || mv < .6f ? "WalkSlow" : c.sprint ? "WalkFast" : "Walk" : c.sprint ? "Sprint" : armed ? "ReadyRun" : "Run"; float want = locked || mv < .05f ? 0 : Info(gait);
-            if (guard) want = 0; if (gliding) want = 6.2f; if (grounded && !act && mv < .05f && speed > 3f && !anim.IsInTransition(0)) { Fire("Halt"); speed = 0; if (trail) trail.Dust(transform.position + transform.forward * .4f, 10, transform.forward * 1.2f, .5f, .22f, .75f); } speed = Mathf.MoveTowards(speed, want, dt * (want > speed ? 11f : 15f)); if (locked) speed = Mathf.MoveTowards(speed, 0, dt * 30f);
+            Wading = grounded ? HeroineWater.At(transform.position) : 0; want *= HeroineWater.Slow(Wading); if (guard) want = 0; if (gliding) want = 6.2f; if (grounded && !act && mv < .05f && speed > 3f && !anim.IsInTransition(0)) { Fire("Halt"); speed = 0; if (trail) trail.Dust(transform.position + transform.forward * .4f, 10, transform.forward * 1.2f, .5f, .22f, .75f); } speed = Mathf.MoveTowards(speed, want, dt * (want > speed ? 11f : 15f)); if (locked) speed = Mathf.MoveTowards(speed, 0, dt * 30f);
             float y0 = transform.eulerAngles.y; if (c.move.sqrMagnitude > .01f && !locked) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(c.move), turnSpeed * dt * (speed > 4 ? .75f : 1));
             yawRate = Mathf.Lerp(yawRate, Mathf.DeltaAngle(y0, transform.eulerAngles.y) / Mathf.Max(dt, 1e-4f), 1 - Mathf.Exp(-9f * dt));
             if (jumpT > 0) { jumpT -= dt; if (jumpT <= 0) { vy = jumpSpeed; grounded = false; } }
             vy = grounded && vy <= 0 ? -2f : vy - gravity * dt * (vy < 0 ? 1.15f : 1); if (gliding) vy = Mathf.Max(vy, -1.3f); Vector3 d = transform.forward * (speed * dt + RootStep(ct)) + Vector3.up * (vy * dt);
             if (ground != null) { var p = transform.position + d; float gy = ground(p); grounded = p.y <= gy + .001f && vy <= 0; if (p.y < gy) p.y = gy; if (grounded) p.y = gy; transform.position = p; }
-            else { cc.Move(d); grounded = cc.isGrounded; }
+            else { if (grounded) d = HeroineWater.Limit(transform.position, d); cc.Move(d); grounded = cc.isGrounded; }
             airT = grounded ? 0 : airT + dt; anim.SetBool(AirId, airT > .10f || vy > .5f && !grounded); anim.SetFloat(VId, Mathf.Clamp(vy / 3f, -1, 1), .08f, dt); anim.SetFloat(SpeedId, speed, .06f, dt); anim.SetBool(ArmedId, armed);
             // 轉彎時身體往內傾、起步往前、煞車往後
             float acc = (want - speed); lean = Mathf.Lerp(lean, Mathf.Clamp(-yawRate * speed * .0052f, -13, 13), 1 - Mathf.Exp(-7f * dt)); pitchLean = Mathf.Lerp(pitchLean, Mathf.Clamp(acc * 1.8f, -8, 6), 1 - Mathf.Exp(-8f * dt)); if (body) body.localRotation = Quaternion.Euler(pitchLean, 0, lean);

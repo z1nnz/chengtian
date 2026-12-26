@@ -7,8 +7,9 @@ namespace YunJing
     {
         [System.Serializable] public struct Look { public Vector3 toSun; public Color light, sky, side, ground, fog; public float intensity, fogDensity; public Color sun; public float sunPower; public Vector3 up, sideA, down; public Vector4 haze, grade; }
         public Look a1, a2; public Light sun; public A2Look look; public float zA2 = -235, zA1 = -120, seam = -181, seamWidth = 16; [Range(0, 1)] public float t; float cur = -1;
-        void OnEnable() { cur = -1; Shader.SetGlobalVector("_A2Seam", new Vector4(seam, seamWidth, 0, 0)); }
-        void OnDisable() => Shader.SetGlobalVector("_A2Seam", Vector4.zero);
+        public Texture2D paveTop; public Vector4 paveRect; public void Pave() { if (!paveTop) return; Shader.SetGlobalTexture("_PaveTop", paveTop); Shader.SetGlobalVector("_PaveRect", paveRect); Shader.SetGlobalVector("_PaveSize", new Vector4(paveTop.width, paveTop.height, 0, 0)); }
+        void OnEnable() { cur = -1; Pave(); Shader.SetGlobalVector("_A2Seam", new Vector4(seam, seamWidth, 0, 0)); }
+        void OnDisable() { Shader.SetGlobalVector("_A2Seam", Vector4.zero); Shader.SetGlobalVector("_PaveRect", Vector4.zero); }
         Camera set;
         void LateUpdate() { var c = Camera.main; if (!Application.isPlaying || !c) return; if (c != set) { set = c; Cull(c); } At(c.transform.position.z); }
         public void Cull(Camera c) { var d = new float[32]; d[28] = 95; d[29] = 230; c.layerCullDistances = d; c.layerCullSpherical = true; if (sun) { var e = new float[32]; e[28] = 45; e[29] = 90; sun.layerShadowCullDistances = e; } }

@@ -42,3 +42,21 @@
 打鬥 102–114 幀，走路跑步 108–157 幀。一百萬株草木的挑選由 `A2World` 用 Burst 多核心處理，主執行緒約 1 ms。
 
 腳本裡的路徑是核心組電腦的路徑，換電腦要改開頭的資料夾。
+
+## 12/26 接起來之後的修正
+
+| 項目 | 檔案 | 說明 |
+|---|---|---|
+| 涉水 | `Runtime/Player/HeroineWater.cs`、`Shaders/WaterFx.shader` | 淺水變慢、有漣漪水花；水深超過 0.72 公尺走不下去；掉進深水可以跳上岸。水面高度表：`unity/water.sh` → `unity/wade.py` |
+| 樹葉擋鏡頭 | `Shaders/A1Inst.hlsl` 的 `A1CamFade` | 擋在鏡頭和主角中間的近處樹葉變透明 |
+| 石板上的黑點 | `Editor/A12Join.cs` 的 `Pave`、`Rooted` | 長在石板底下的草收掉，泥土上的草留著 |
+| 青溪石壩 | `weir/weir.py`、`Editor/A12Weir.cs`、`Shaders/A1Fall.shader` | 舊的整座拆掉，改成亂石壩、木閘和會流動的水；可以從壩頂走到對岸 |
+| 溪水交界 | `Shaders/A2Water.shader`、`Editor/A12Seam.cs` | 官道的溪水慢慢過渡到村子的水色，溪底鵝卵石延伸 30 公尺 |
+
+檢查用的工具：
+
+- `unity/reach.sh` → `reachmap.py`：畫出哪裡走得到。`unity/route.py`：找路線。`unity/lanes.sh <路線檔> <名稱> [film]`：讓主角自動走一遍並拍照。
+- `unity/view.sh Shots <名稱>`：不用打包，直接從 `unity/view/cams.txt` 的位置拍照。
+- `unity/weir.sh <名稱>`：重算石壩、放進場景、拍照。`weir/ctx.py` 先跑一次，從村子總檔取出舊石壩的位置。
+
+腳本裡的路徑是核心組電腦的位置，別台電腦要改成自己的資料夾。

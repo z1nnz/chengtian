@@ -35,6 +35,7 @@ Shader "YunJing/A2Lit"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_local _ _A1BUF
+            #pragma multi_compile_local_fragment _ _CAMFADE
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
@@ -69,6 +70,9 @@ Shader "YunJing/A2Lit"
             }
             half4 frag(V i, bool front : SV_IsFrontFace) : SV_Target
             {
+                #if defined(_CAMFADE) && defined(_A1BUF)
+                A1CamFade(i.cs);
+                #endif
                 if (i.os.w < 0) front = !front; float3 n = i.n * rsqrt(max(dot(i.n, i.n), 1e-12)); 
                 #if !defined(_TERRAIN)
                 if (_Cull < .5 && _Trans <= 0 && !front) n = -n;
@@ -175,6 +179,7 @@ Shader "YunJing/A2Lit"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_local _ _A1BUF
+            #pragma multi_compile_local_fragment _ _CAMFADE
             #pragma shader_feature_local _CUT
             struct A { float4 p : POSITION; float2 uv : TEXCOORD0; }; struct V { float4 cs : SV_POSITION; float2 uv : TEXCOORD0; };
             V vert(A v
@@ -193,6 +198,9 @@ Shader "YunJing/A2Lit"
             }
             half4 frag(V i) : SV_Target
             {
+                #if defined(_CAMFADE) && defined(_A1BUF)
+                A1CamFade(i.cs);
+                #endif
                 #if defined(_CUT)
                 clip(SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv).a - _Cutoff);
                 #endif
