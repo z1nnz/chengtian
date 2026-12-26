@@ -17,6 +17,8 @@ namespace YunJing
         public Mesh[] meshesHi;        // 12/20 近處用的原本網格（沒有就用 meshes）
         public float hiDist = 14f;            // 12/23 到「小塊」邊緣的距離（原本整格 50 m 一起換精細版）
         public float shadowDist = 45f;        // 12/23 比這更遠的草石不投影
+        public float minZ = -1e9f;            // 12/26 接 A2：比這更南邊的不要（那裡換成官道）
+        public bool canopyOnly;               // 12/26 草石改由 A2World 畫，這裡只留遠處稻田那層面
         public bool legacy;                   // 測試用：照舊做法（整格換、都投影、不剔除）
         public bool[] hiNoShadow;      // 12/20 葉子類地被的完整網格：葉片很密，自己擋自己的影子 → 一片黑；不投影
         public Matrix4x4[] locals;     // FBX 匯入後網格自己的轉換（通常是單位矩陣）
@@ -133,7 +135,8 @@ namespace YunJing
                         var m = Matrix4x4.identity;
                         for (int row = 0; row < 3; row++) for (int col = 0; col < 4; col++) m[row, col] = r.ReadSingle();
                         var t = new Vector4(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
-                        var p = m.GetColumn(3);
+                        var p = m.GetColumn(3); if (p.z < minZ) continue;
+                        if (minZ > -1e8f && p.z < -115 && hiNoShadow != null && k < hiNoShadow.Length && hiNoShadow[k]) { float w = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-115, -178, p.z)); t.x *= Mathf.Lerp(1, 1.20f, w); t.y *= Mathf.Lerp(1, 1.03f, w); t.z *= Mathf.Lerp(1, .62f, w); }   // 草色往官道那邊慢慢變金黃
                         var key = new Vector2Int(Mathf.FloorToInt(p.x / Cell), Mathf.FloorToInt(p.z / Cell));
                         if (!byCell.TryGetValue(key, out var lst)) { lst = (new List<Matrix4x4>(), new List<Vector4>()); byCell[key] = lst; }
                         if (locals != null && k < locals.Length) m = m * locals[k];
@@ -160,7 +163,7 @@ namespace YunJing
                     }
                 }
             }
-            if (useGpu) BuildGpu(gsrc);
+            if (useGpu && !canopyOnly) BuildGpu(gsrc);
         }
 
         static Bounds BoundsOf(List<Matrix4x4> ms, Bounds mb, float widen)
@@ -259,7 +262,7 @@ namespace YunJing
             {
                 float d = Vector3.Distance(cp, g.centre) - Cell * .7f;
                 if (g.canopy != null && canopyMaterial != null && d > canopyNear) Graphics.RenderMesh(new RenderParams(canopyMaterial) { shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true }, g.canopy, 0, Matrix4x4.identity);
-                if (gpu != null) continue;
+                if (gpu != null || canopyOnly) continue;
                 if (kindFar != null && g.kind < kindFar.Length && kindFar[g.kind] > 0) d /= kindFar[g.kind];
                 if (d > maxDist) continue;
                 if (!legacy) { DrawNew(cam, cp, g, d); continue; }

@@ -11,11 +11,13 @@ namespace YunJing
         Transform target; CharacterController body; Vector3 focus, lastPos; float dist, lift; bool ready;
         readonly RaycastHit[] hits = new RaycastHit[24];
 
+        void OnDisable() => Shader.SetGlobalVector("_HeroFade", Vector4.zero);
         public void SetTarget(Transform t) { target = t; body = t ? t.GetComponent<CharacterController>() : null; ready = false; if (t) yaw = t.eulerAngles.y; }
 
         void LateUpdate()
         {
-            if (!target) return; float dt = Time.deltaTime; var m = Mouse.current; bool drag = false;
+            if (!target) return; Shader.SetGlobalVector("_HeroFade", new Vector4(target.position.x, target.position.y + 1.1f, target.position.z, 1)); Shader.SetGlobalFloat("_HeroFrame", Time.frameCount % 64);
+            float dt = Time.deltaTime; var m = Mouse.current; bool drag = false;
             if (m != null)
             {
                 if (m.rightButton.isPressed) { var d = m.delta.ReadValue(); yaw += d.x * sensitivity; pitch -= d.y * sensitivity; drag = true; }

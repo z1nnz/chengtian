@@ -71,6 +71,7 @@ Shader "YunJing/A1Lit"
             #pragma fragment frag
             #pragma multi_compile_instancing
             #pragma multi_compile_local _ _A1BUF
+            #pragma multi_compile_local_fragment _ _CAMFADE
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
@@ -102,7 +103,7 @@ Shader "YunJing/A1Lit"
             #if defined(_SCATTER) && defined(UNITY_INSTANCING_ENABLED)
             UNITY_INSTANCING_BUFFER_START(A1Inst) UNITY_DEFINE_INSTANCED_PROP(float4, _InstTint) UNITY_INSTANCING_BUFFER_END(A1Inst)   // 12/20 地上撒的東西：每一個的顏色深淺
             #endif
-            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 tangentOS : TANGENT; float2 uv : TEXCOORD0; float2 uv1 : TEXCOORD1; float2 uv2 : TEXCOORD2; float4 colour : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 tangentOS : TANGENT; float2 uv : TEXCOORD0; float2 uv1 : TEXCOORD1; float2 uv2 : TEXCOORD2; float4 root : TEXCOORD3; float4 colour : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
@@ -131,7 +132,7 @@ Shader "YunJing/A1Lit"
                 UNITY_SETUP_INSTANCE_ID(v); UNITY_TRANSFER_INSTANCE_ID(v, o);
                 o.colour = v.colour;
                 #if defined(_A1BUF)
-                A1Setup(a1id); o.positionWS = A1ToWorld(v.positionOS.xyz); o.normalWS = A1NormalToWorld(v.normalOS);
+                A1Setup(a1id); o.positionWS = A1Bury(A1ToWorld(v.positionOS.xyz), v.root); o.normalWS = A1NormalToWorld(v.normalOS);
                 o.colour.rgb *= a1i.tint.rgb; o.oP = float4(v.positionOS.xyz, a1i.tint.w);
                 #else
                 o.positionWS = TransformObjectToWorld(v.positionOS.xyz);
@@ -173,6 +174,9 @@ Shader "YunJing/A1Lit"
                 // 11/28 v5：減面版有退化三角形 → 法線長度 0 → normalize 出 NaN（V1 神木遠景整團黑）→ 安全版
                 float3 nWS = i.normalWS; nWS = dot(nWS, nWS) > 1e-12 ? nWS * rsqrt(dot(nWS, nWS)) : float3(0, 1, 0);
                 UNITY_SETUP_INSTANCE_ID(i);
+                #if defined(_CAMFADE) && defined(_A1BUF)
+                A1CamFade(i.positionCS);
+                #endif
                 #if defined(_A1BUF)
                 if (i.oP.w < 0) front = !front;
                 #define A1_OBJPOS i.oP.xyz
@@ -344,6 +348,7 @@ Shader "YunJing/A1Lit"
                     if (_GAgx > .5) col = A1AgX(col);    // 12/20：跟 Blender 一樣用 AgX 收亮部（白牆不再整片爆白，髒污看得到）
                     else col = col / (1 + max(0, col - .8) * .5);   // 亮部柔和收（避免天空、水面直接爆白）
                 }
+                { float dn = frac(52.9829189 * frac(dot(i.positionCS.xy + frac(_Time.y * 3.7) * 47, float2(.06711056, .00583715)))); col *= 1 + (dn - .5) * .036; }   // 12/26 遠山在霧裡一格一格：畫面緩衝區精度不夠，加一點雜訊打散
                 return half4(col, 1);
             }
             ENDHLSL
@@ -412,10 +417,11 @@ Shader "YunJing/A1Lit"
             #pragma fragment frag
             #pragma multi_compile_instancing
             #pragma multi_compile_local _ _A1BUF
+            #pragma multi_compile_local_fragment _ _CAMFADE
             #pragma shader_feature_local _CUT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "A1Inst.hlsl"
-            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; float4 root : TEXCOORD3; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; };
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             CBUFFER_START(UnityPerMaterial)
@@ -429,7 +435,7 @@ Shader "YunJing/A1Lit"
             {
                 Varyings o; UNITY_SETUP_INSTANCE_ID(v); o.uv = v.uv;
                 #if defined(_A1BUF)
-                A1Setup(a1id); o.positionCS = TransformWorldToHClip(A1ToWorld(v.positionOS.xyz));
+                A1Setup(a1id); o.positionCS = TransformWorldToHClip(A1Bury(A1ToWorld(v.positionOS.xyz), v.root));
                 #else
                 o.positionCS = TransformObjectToHClip(v.positionOS.xyz);
                 #endif
@@ -437,6 +443,9 @@ Shader "YunJing/A1Lit"
             }
             half4 frag(Varyings i) : SV_Target
             {
+                #if defined(_CAMFADE) && defined(_A1BUF)
+                A1CamFade(i.positionCS);
+                #endif
                 #if defined(_CUT)
                     clip(SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv).a - _Cutoff);
                 #endif

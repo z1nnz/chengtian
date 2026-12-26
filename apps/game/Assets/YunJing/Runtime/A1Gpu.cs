@@ -27,7 +27,7 @@ namespace YunJing
 
         GraphicsBuffer inst, idx; int[] all = new int[1 << 16]; int used;
         readonly List<Draw> draws = new List<Draw>(); readonly List<MaterialPropertyBlock> blocks = new List<MaterialPropertyBlock>();
-        readonly Dictionary<Material, Material> mats = new Dictionary<Material, Material>();
+        readonly Dictionary<Material, Material> mats = new Dictionary<Material, Material>(), fades = new Dictionary<Material, Material>();   // fades：會在鏡頭前變透明的那一份（只有近處的樹用，因為會讓顯示卡少一種加速）
         static readonly int InstId = Shader.PropertyToID("_A1Inst"), IdxId = Shader.PropertyToID("_A1Idx"), BaseId = Shader.PropertyToID("_A1Base");
 
         public static bool Supported => SystemInfo.maxComputeBufferInputsVertex >= 2;
@@ -36,10 +36,12 @@ namespace YunJing
         {
             inst?.Dispose(); idx?.Dispose(); inst = idx = null;
             foreach (var m in mats.Values) if (m) { if (Application.isPlaying) UnityEngine.Object.Destroy(m); else UnityEngine.Object.DestroyImmediate(m); }
-            mats.Clear();
+            foreach (var m in fades.Values) if (m) { if (Application.isPlaying) UnityEngine.Object.Destroy(m); else UnityEngine.Object.DestroyImmediate(m); }
+            mats.Clear(); fades.Clear();
         }
-        Material Mat(Material m)
+        Material Mat(Material m, bool fade = false)
         {
+            if (fade) { if (!fades.TryGetValue(m, out var f) || f == null) { f = new Material(m) { enableInstancing = false, hideFlags = HideFlags.HideAndDontSave }; f.EnableKeyword("_A1BUF"); f.EnableKeyword("_CAMFADE"); fades[m] = f; } return f; }
             if (!mats.TryGetValue(m, out var c) || c == null) { c = new Material(m) { enableInstancing = false, hideFlags = HideFlags.HideAndDontSave }; c.EnableKeyword("_A1BUF"); mats[m] = c; }
             return c;
         }
@@ -52,11 +54,22 @@ namespace YunJing
             var b = new Bounds(); b.SetMinMax(k.lo, k.hi);
             draws.Add(new Draw { mesh = mesh, mat = Mat(mat), start = used, count = k.n, sh = sh, b = b }); used += k.n;
         }
+        // 12/26 A2：編號已經由多核心排好放在一個陣列裡，直接登記「從哪裡開始、幾個」
+        public void PushRange(int start, int count, Vector3 lo, Vector3 hi, Mesh mesh, Material mat, ShadowCastingMode sh, bool fade = false) { if (count == 0 || mesh == null || mat == null) return; var b = new Bounds(); b.SetMinMax(lo, hi); draws.Add(new Draw { mesh = mesh, mat = Mat(mat, fade), start = start, count = count, sh = sh, b = b }); }
+        public void End(Camera cam, Unity.Collections.NativeArray<int> ids, int n)
+        {
+            if (n == 0) return; if (idx == null || idx.count < n) { idx?.Dispose(); idx = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.NextPowerOfTwo(n), 4); }
+            idx.SetData(ids, 0, 0, n); Submit(cam);
+        }
+        public Plane[] Planes => pl; public Vector3 Sun => sun;
         public void End(Camera cam)
         {
             if (used == 0) return;
             if (idx == null || idx.count < used) { idx?.Dispose(); idx = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.NextPowerOfTwo(used), 4); }
-            idx.SetData(all, 0, 0, used);
+            idx.SetData(all, 0, 0, used); Submit(cam);
+        }
+        void Submit(Camera cam)
+        {
             for (int i = 0; i < draws.Count; i++)
             {
                 if (i >= blocks.Count) blocks.Add(new MaterialPropertyBlock());
