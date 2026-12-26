@@ -344,6 +344,7 @@ Shader "YunJing/A1Lit"
                     if (_GAgx > .5) col = A1AgX(col);    // 12/20：跟 Blender 一樣用 AgX 收亮部（白牆不再整片爆白，髒污看得到）
                     else col = col / (1 + max(0, col - .8) * .5);   // 亮部柔和收（避免天空、水面直接爆白）
                 }
+                { float dn = frac(52.9829189 * frac(dot(i.positionCS.xy + frac(_Time.y * 3.7) * 47, float2(.06711056, .00583715)))); col *= 1 + (dn - .5) * .036; }   // 12/26 遠山在霧裡一格一格：畫面緩衝區精度不夠，加一點雜訊打散
                 return half4(col, 1);
             }
             ENDHLSL

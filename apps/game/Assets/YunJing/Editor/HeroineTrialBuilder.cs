@@ -704,6 +704,17 @@ namespace YunJing.Editor
             cad.antialiasing = UnityEngine.Rendering.Universal.AntialiasingMode.TemporalAntiAliasing; cg.AddComponent<AudioListener>(); EditorSceneManager.SaveScene(scene, "Assets/YunJing/Generated/A2/A2_HeroineTrial.unity", true); Debug.Log("HERO_A2 done");
         }
 
+        // 12/26 官道＋村子接在一起：從官道起點出發，可以一路走進青溪村
+        public static void A12Trial()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath); var scene = EditorSceneManager.OpenScene(A12Join.Joined, OpenSceneMode.Single); var r2 = GameObject.Find("A2_Road").transform; var r1 = GameObject.Find("A1_QingxiVillage").transform; YunJing.EditorTools.A2Builder.Colliders(r2); A12Join.Colliders(r1, r2); Physics.SyncTransforms();
+            float Ground(Vector3 xz, float fromY = 60) => Physics.Raycast(new Vector3(xz.x, fromY, xz.z), Vector3.down, out var hit, 200) ? hit.point.y : -99; var start = new Vector3(-7.6f, 0, -421f); start.y = Ground(start); foreach (Transform c in r1.Find("Cameras")) c.gameObject.SetActive(false);
+            var cg = new GameObject("PlayerCam", typeof(Camera)) { tag = "MainCamera" }; var cam = cg.GetComponent<Camera>(); cam.fieldOfView = 50; cam.nearClipPlane = .08f; cam.farClipPlane = 2500; cam.clearFlags = CameraClearFlags.Skybox; var cad = cg.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); cad.requiresColorTexture = true; cad.requiresDepthTexture = true;
+            var r = Spawn(prefab, start, 0); r.anim.SetFloat("Speed", 0); r.anim.Play("Locomotion", 0, 0); for (int i = 0; i < 40; i++) Tick(r, Dt, false);
+            var target = MakeTarget(); { var tp = start + new Vector3(.8f, 0, 5f); tp.y = Ground(tp); target.transform.SetPositionAndRotation(tp, Quaternion.identity); HeroineTarget.All.Clear(); }
+            cad.antialiasing = UnityEngine.Rendering.Universal.AntialiasingMode.TemporalAntiAliasing; cg.AddComponent<AudioListener>(); BakeCamGrid(r1, new Vector3(-13, Ground(new Vector3(-13, 0, -20), 6), -20)); EditorSceneManager.SaveScene(scene, "Assets/YunJing/Generated/A2/A12_HeroineTrial.unity", true); Debug.Log("HERO_A12 done start " + start);
+        }
+
         static void A1Capture(GameObject prefab)
         {
             var scene = EditorSceneManager.OpenScene(A1Scene, OpenSceneMode.Single);

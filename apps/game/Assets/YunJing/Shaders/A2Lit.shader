@@ -76,8 +76,9 @@ Shader "YunJing/A2Lit"
                 half ao = 1, rough = 1; half3 alb;
                 half shn = 1;
                 #if defined(_TERRAIN)
+                    if (_A2Seam.y > 0) { float st = (i.ws.z - _A2Seam.x) / _A2Seam.y; if (st > 0) clip(a2fbm(i.ws.xz * .8, 4) * .75 + a2h(floor(i.cs.xy) + frac(_Time.y * 7) * 61) * .25 - .12 - st * .8); }       // 接 A1：地面用不規則的邊慢慢換成村子的土
                     float2 p = i.ws.xz; float f = a2fbm(p * .9, 4), f2 = a2n(p * .055 + 7), q = smoothstep(.35, .65, a2fbm(p * .11 + 3, 3)); float2 u = p / 8, w = float2(u.x * .81 - u.y * .59, u.x * .59 + u.y * .81) * .73 + .37;
-                    half3 g = lerp(TX(_T0, u).rgb, TX(_T0, w).rgb, q) * lerp(.80, 1.25, f2) * _Gain.rgb; g *= lerp(.50, 1, smoothstep(8, 70, distance(_WorldSpaceCameraPos, i.ws)));       // 近處的地被草遮住，比較暗
+                    half3 g = lerp(TX(_T0, u).rgb, TX(_T0, w).rgb, q) * lerp(.80, 1.25, f2) * _Gain.rgb; g *= lerp(.60, 1, max(smoothstep(8, 70, distance(_WorldSpaceCameraPos, i.ws)), smoothstep(.0, .22, i.c.r)));       // 近處的地被草遮住，比較暗
                     half3 r = lerp(TX(_T1, u).rgb, TX(_T1, w).rgb, q), rt = TX(_T4, u).rgb, md = TX(_T2, u).rgb, bd = lerp(TX(_T3, u * 1.6).rgb, TX(_T3, w * 1.6).rgb, q);
                     half wr = smoothstep(.38, .62, i.c.r + (f - .5) * .7), wm = smoothstep(.35, .65, i.c.g + (f - .5) * .4), wb = smoothstep(.35, .65, i.c.b + (f - .5) * .6), wt = saturate(i.c.a * 1.15);
                     r = lerp(r, rt, wt); alb = lerp(g, md, wm); alb = lerp(alb, r, wr); alb = lerp(alb, bd, wb); shn = lerp(lerp(.12, 1, smoothstep(30, 120, distance(_WorldSpaceCameraPos, i.ws))), 1, saturate(wr + wm + wb)); rough = lerp(1, .35, wm);
@@ -118,7 +119,7 @@ Shader "YunJing/A2Lit"
                 if (_Gloss > 0 || rough < .9) { float3 h = normalize(L + v); half g = max(_Gloss, 1 - rough); half fr = .04 + .5 * pow(1 - saturate(dot(n, v)), 5); lit += _A2SunCol.rgb * sh * pow(saturate(dot(n, h)), lerp(12, 160, g)) * g * .35 + A2SkyBase(reflect(-v, n)) * fr * g * .7 * ao; }
                 { float3 rd = reflect(-v, n); rd.y = max(rd.y, .12); half e = (.035 + .13 * pow(1 - saturate(dot(n, v)), 3)) * _Sheen * shn; lit += A2SkyBase(normalize(rd)) * 1.28 * e * ao * sI; }       // 粗糙面斜看時的天光（Blender 的路因此偏粉、不是橘）
                 if (_Emit > 0) lit += alb * _Emit;
-                lit = A2Fog(lit, i.ws); return half4(A2GradeC(lit), 1);
+                lit = A2Fog(lit, i.ws); return half4(A2Dither(A2GradeC(lit), i.cs.xy), 1);
             }
             ENDHLSL
         }
@@ -130,6 +131,8 @@ Shader "YunJing/A2Lit"
             #pragma fragment frag
             #pragma multi_compile_local _ _A1BUF
             #pragma shader_feature_local _CUT
+            #pragma shader_feature_local _TERRAIN
+            float4 _A2Seam;
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
             float3 _LightDirection;
             struct A { float4 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; }; struct V { float4 cs : SV_POSITION; float2 uv : TEXCOORD0; };
@@ -144,6 +147,9 @@ Shader "YunJing/A2Lit"
                 A1Setup(id); float3 ws = A1ToWorld(v.p.xyz), n = A1NormalToWorld(v.n);
                 #else
                 float3 ws = TransformObjectToWorld(v.p.xyz), n = TransformObjectToWorldNormal(v.n);
+                #endif
+                #if defined(_TERRAIN)
+                if (_A2Seam.y > 0 && ws.z > _A2Seam.x - 1) ws.y -= 1.2;       // 接縫那一段的地面不要在下面的 A1 地面投影
                 #endif
                 ws = A2Wind(ws, v.p.y); if (_Trans > 0) n = 0; o.cs = TransformWorldToHClip(ApplyShadowBias(ws, n, _LightDirection));
                 #if UNITY_REVERSED_Z

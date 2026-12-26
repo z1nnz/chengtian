@@ -18,7 +18,7 @@ namespace YunJing
         public float shadowDist = 260f, lodScale = 1f, minShadow = .005f;   // minShadow：畫面上比這矮的東西不投影
 
         A1Gpu gpu; Vector3[] c; float[] s; A1Gpu.Bucket[] on, off, only;   // on/only 依方位分 5 區（身邊、東、西、南、北）：近處那幾層影子就不用把遠處的樹再畫一遍
-        public float nearBox = 30f;
+        public float nearBox = 30f, minZ = -1e9f;   // minZ：12/26 接 A2，比這更南邊的不畫
         void OnEnable() { Load(); RenderPipelineManager.beginCameraRendering += Draw; }
         void OnDisable() { RenderPipelineManager.beginCameraRendering -= Draw; gpu?.Dispose(); gpu = null; }
 
@@ -30,7 +30,7 @@ namespace YunJing
             foreach (var k in kinds) for (int i = k.start; i < k.start + k.count; i++)
             {
                 var m = matrices[i]; d[i] = A1Gpu.Pack(m, Vector4.one); c[i] = m.MultiplyPoint3x4(k.centre);
-                s[i] = Mathf.Sqrt(Mathf.Max(((Vector3)m.GetColumn(0)).sqrMagnitude, Mathf.Max(((Vector3)m.GetColumn(1)).sqrMagnitude, ((Vector3)m.GetColumn(2)).sqrMagnitude)));
+                s[i] = Mathf.Sqrt(Mathf.Max(((Vector3)m.GetColumn(0)).sqrMagnitude, Mathf.Max(((Vector3)m.GetColumn(1)).sqrMagnitude, ((Vector3)m.GetColumn(2)).sqrMagnitude))); if (m.m23 < minZ) s[i] = 0;
             }
             gpu = new A1Gpu(d); on = B(); off = B(); only = B();
         }

@@ -18,7 +18,17 @@ namespace YunJing
         }
         IEnumerator Start()
         {
-            File.WriteAllText(outp, ""); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; Application.runInBackground = true; var w = FindFirstObjectByType<A2World>(); var cam = Camera.main; foreach (var h in FindObjectsByType<HeroineCamera>(FindObjectsSortMode.None)) h.enabled = false; var pl = FindFirstObjectByType<HeroinePlayer>(); if (pl) pl.gameObject.SetActive(false); var urp = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline; var cd = cam.GetUniversalAdditionalCameraData(); for (int i = 0; i < 60; i++) yield return null;
+            File.WriteAllText(outp, ""); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; Application.runInBackground = true; var w = GameObject.Find("World").GetComponent<A2World>(); var cam = Camera.main; foreach (var h in FindObjectsByType<HeroineCamera>(FindObjectsSortMode.None)) h.enabled = false; var pl = FindFirstObjectByType<HeroinePlayer>(); if (pl) pl.gameObject.SetActive(false); var urp = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline; var cd = cam.GetUniversalAdditionalCameraData(); for (int i = 0; i < 60; i++) yield return null;
+            var a1 = GameObject.Find("A1_QingxiVillage");
+            if (a1)       // 官道＋村子
+            {
+                var cells = a1.transform.Find("Cells").gameObject; var sc = a1.transform.Find("A1_Ground").GetComponent<A2World>(); var fd = a1.transform.Find("A1_Things").GetComponent<A2World>();
+                foreach (var (n, p, q) in new[] { ("start", new Vector3(-8.4f, -7.3f, -425.5f), new Vector3(-4, -7.6f, -380)), ("seam", new Vector3(-6, 3.6f, -186), new Vector3(-2, 1.8f, -120)), ("lane", new Vector3(.5f, 2.2f, -88), new Vector3(0, 1.6f, -40)), ("plaza", new Vector3(-2, 2.4f, -32), new Vector3(-6, 2, 0)), ("plazaW", new Vector3(-16, 2.4f, -18), new Vector3(-60, 2, -30)) })
+                {
+                    cam.transform.position = p; cam.transform.rotation = Quaternion.LookRotation(q - p); yield return Meas(n + " base"); fd.enabled = false; yield return Meas("  -A1 field"); fd.enabled = true; sc.enabled = false; yield return Meas("  -A1 scatter"); sc.enabled = true; cells.SetActive(false); yield return Meas("  -A1 cells"); cells.SetActive(true); w.enabled = false; yield return Meas("  -A2 world"); w.enabled = true; cd.renderShadows = false; yield return Meas("  -shadows"); cd.renderShadows = true; float rs = urp.renderScale; urp.renderScale = .5f; yield return Meas("  res 50%"); urp.renderScale = rs;
+                }
+                File.AppendAllText(outp, "END\n"); Application.Quit(); yield break;
+            }
             var pts = new[] { ("start", new Vector3(-8.4f, -7.3f, -425.5f), new Vector3(-4, -7.6f, -380)), ("farm", new Vector3(26, -1.2f, -268), new Vector3(72, -1, -250)), ("tea", new Vector3(-8, -2.2f, -300), new Vector3(-32, -1.3f, -286)), ("inn", new Vector3(-14, -4.6f, -356), new Vector3(-36, -4.2f, -364)), ("creek", new Vector3(-130, .5f, -304), new Vector3(-150, -5, -284)), ("village", new Vector3(-20, 2.2f, -228), new Vector3(-2, 1, -120)) };
             foreach (var (n, p, q) in pts)
             {
